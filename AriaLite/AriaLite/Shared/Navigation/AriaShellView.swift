@@ -386,8 +386,7 @@ private struct AriaShellStage<Side: View, Panel: View>: View {
     let panel: Panel
 
     @Environment(AppViewModel.self) private var viewModel
-    @GestureState(resetTransaction: Transaction(animation: .snappy(duration: 0.3)))
-    private var dragX: CGFloat = 0
+    @State private var dragX: CGFloat = 0
 
     /// Da quanto vicino al bordo sinistro parte il trascinamento che apre la sidebar.
     private let edgeWidth: CGFloat = 30
@@ -409,7 +408,7 @@ private struct AriaShellStage<Side: View, Panel: View>: View {
                     // scivola oltre anche quella, se no copre la sidebar.
                     .offset(x: offset + progress * geo.safeAreaInsets.leading)
             }
-            .simultaneousGesture(dragGesture(width: width))
+            .gesture(sidebarPan(width: width, leadingInset: geo.safeAreaInsets.leading))
         }
     }
 
@@ -454,25 +453,26 @@ private struct AriaShellStage<Side: View, Panel: View>: View {
 
     // MARK: - Trascinamento
 
-    private func dragGesture(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 14)
-            .updating($dragX) { value, state, _ in
-                guard isSidebarDrag(value) else { return }
-                state = value.translation.width
+    /// Un pan di UIKit e non un `DragGesture` simultaneo: quando parte annulla il tocco sotto il dito, così una
+    /// riga del contenuto o della sidebar non scatta al rilascio (AriaSidebarPan).
+    private func sidebarPan(width: CGFloat, leadingInset: CGFloat) -> AriaSidebarPan {
+        AriaSidebarPan(
+            accepts: { point in isSidebarTouch(at: point.x - leadingInset) },
+            isOpen: controller.isOpen,
+            onChange: { dragX = $0 },
+            onEnd: { landing in
+                withAnimation(.snappy(duration: 0.3)) { dragX = 0 }
+                guard let landing else { return }
+                controller.setOpen((controller.isOpen ? width : 0) + landing > width / 2)
             }
-            .onEnded { value in
-                guard isSidebarDrag(value) else { return }
-                let landing = (controller.isOpen ? width : 0) + value.predictedEndTranslation.width
-                controller.setOpen(landing > width / 2)
-            }
+        )
     }
 
-    /// Orizzontale, e — a sidebar chiusa — partito dal bordo sinistro (lo scroll resta dei contenuti).
-    private func isSidebarDrag(_ value: DragGesture.Value) -> Bool {
+    /// A sidebar aperta ovunque, a sidebar chiusa solo dal bordo sinistro (lo scroll resta dei contenuti).
+    private func isSidebarTouch(at x: CGFloat) -> Bool {
         // Il giro guidato blocca la sidebar finché dura (la prima volta è obbligatorio).
         guard !viewModel.setupTour.isActive else { return false }
-        guard abs(value.translation.width) > abs(value.translation.height) else { return false }
-        return controller.isOpen || value.startLocation.x < edgeWidth
+        return controller.isOpen || x < edgeWidth
     }
 }
 

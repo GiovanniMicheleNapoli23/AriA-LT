@@ -45,12 +45,27 @@ final class AriaCreditsViewModel {
 
     var usage: AriaUsageStore { backend.usage }
 
+    /// Il selettore del piano, aperto da [Choose a plan] sotto le cifre della demo gratuita.
+    var showsPlanPicker = false
+
+    /// [Choose a plan] in qualunque momento della demo (contratto §7): solo sul Free plan e solo se `canChoosePlan`.
+    var offersPlanChoice: Bool { (usage.config?.isFreeTier ?? false) && backend.freeTier != nil && backend.canChoosePlan }
+
+    func choosePlan() {
+        guard offersPlanChoice else { return }
+        showsPlanPicker = true
+    }
+
     // MARK: - Stato
 
     /// Il saldo già letto dalle view: `nil` se la funzione è spenta o non c'è ancora una cifra.
     var summary: AriaAllowanceSummary? {
         guard !usage.isUnavailable, let allowance = usage.allowance else { return nil }
-        return AriaAllowanceSummary.make(allowance, canManagePlan: usage.config?.canManagePlan ?? false)
+        // Piano gratuito: lo dice solo la config (`plan.tier`). Le parole della pausa servono solo se il server la dice.
+        let free = usage.config?.isFreeTier ?? false
+        let paused = allowance.state == .overage || allowance.state == .capped
+        return AriaAllowanceSummary.make(allowance, canManagePlan: usage.config?.canManagePlan ?? false,
+                                         isFreeTier: free, pause: free && paused ? backend.demoPauseText() : nil)
     }
 
     var state: State {

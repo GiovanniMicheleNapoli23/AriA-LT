@@ -11,7 +11,7 @@
 import SwiftUI
 
 struct AdminDocumentUploadsCard: View {
-    let center: AdminDocumentUploadCenter
+    @Bindable var center: AdminDocumentUploadCenter
 
     var body: some View {
         AdminCard(title: "Uploads", systemImage: "arrow.up.doc") {
@@ -24,6 +24,9 @@ struct AdminDocumentUploadsCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(center.jobs) { job in
                     AdminDocumentUploadJobRow(job: job, progress: center.progress(of: job),
+                                              failure: center.failureText(for: job),
+                                              offersPlanChoice: center.offersPlanChoice(for: job),
+                                              onChoosePlan: { center.showsPlanPicker = true },
                                               onRetry: { Task { await center.retry(job) } },
                                               onRemove: { center.dismiss(job) })
                     if job.id != center.jobs.last?.id { Divider() }
@@ -34,6 +37,9 @@ struct AdminDocumentUploadsCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+        .sheet(isPresented: $center.showsPlanPicker) {
+            AriaPlanPickerView(backend: center.backend)
         }
     }
 }

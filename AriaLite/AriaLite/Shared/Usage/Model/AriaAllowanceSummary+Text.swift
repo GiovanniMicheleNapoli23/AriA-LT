@@ -24,6 +24,7 @@ nonisolated extension AriaAllowanceSummary.Figures {
 
     /// Titolo, seconda riga e anello (0…1, `nil` senza quota) del saldo.
     func trigger() -> (headline: String, subline: String?, ring: Double?) {
+        if self.free { return freeTrigger() }
         switch state {
         case .overage:
             return (String(localized: "Extra credits in use"), overageSubline, 1)
@@ -84,6 +85,7 @@ nonisolated extension AriaAllowanceSummary.Figures {
     }
 
     func big() -> AriaAllowanceSummary.Big {
+        if self.free { return freeBig() }
         if kind == .noAllowance {
             let label = isOne(consumed) ? String(localized: "credit used this cycle") : String(localized: "credits used this cycle")
             return .init(value: number(consumed), label: label, note: nil)
@@ -123,6 +125,7 @@ nonisolated extension AriaAllowanceSummary.Figures {
     /// L'avviso dello stato; mai per un'azienda senza quota. Il corpo di un notice segue se i crediti extra si
     /// fatturano, non il nome del piano.
     func alert() -> AriaAllowanceSummary.Alert? {
+        if self.free { return freeAlert() }
         guard kind != .noAllowance else { return nil }
         switch state {
         case .ok: return nil
@@ -190,8 +193,9 @@ nonisolated extension AriaAllowanceSummary.Figures {
         guard kind == .daily, !day, let window, let total = window.dailyAllowance, let free = window.available else { return nil }
         let used = min(total, max(0, total - free))
         let value = String(localized: "\(number(used)) of \(number(total)) used")
-        var note: String?
-        if let perUser = window.perUserCredits, !trial {
+        // Sul Free il conteggio è dell'azienda (niente "utenti ×") e sotto la barra va il rinnovo: "refills in 3 h".
+        var note: String? = self.free ? refillText : nil
+        if !self.free, let perUser = window.perUserCredits, !trial {
             let totalText = number(total)
             let perUserText = number(perUser)
             let users = window.billedUsers ?? 0
@@ -211,7 +215,8 @@ nonisolated extension AriaAllowanceSummary.Figures {
     }
 
     func cycleBlock() -> AriaAllowanceSummary.Cycle? {
-        guard kind != .noAllowance else { return nil }
+        // Il Free non ha ciclo né giorno UTC: nessuna riga "Resets …", "Today (UTC)" o "Ends …".
+        guard kind != .noAllowance, !self.free else { return nil }
         let resetDate = period.resetsAt.map { AriaUsageDay.short($0, locale: locale) }
         if day {
             return .init(title: String(localized: "Today (UTC)"),
@@ -245,7 +250,8 @@ nonisolated extension AriaAllowanceSummary.Figures {
 
     /// I contatori Today e This week; senza usato o incluso non si disegnano.
     func meters() -> [AriaAllowanceSummary.Meter] {
-        guard let meters = allowance.meters else { return [] }
+        // Today e This week sono giorni UTC: un conteggio a 24 ore mobili non li ha.
+        guard !self.free, let meters = allowance.meters else { return [] }
         var result: [AriaAllowanceSummary.Meter] = []
         for (title, meter) in [(String(localized: "Today"), meters.today), (String(localized: "This week"), meters.week)] {
             guard let meter, let used = meter.used, let included = meter.included else { continue }

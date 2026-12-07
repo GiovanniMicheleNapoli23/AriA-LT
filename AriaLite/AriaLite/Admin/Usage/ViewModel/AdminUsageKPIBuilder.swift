@@ -13,6 +13,7 @@ import Foundation
 
 nonisolated enum AdminUsageKPIBuilder {
     static func build(_ f: AdminUsageFacts) -> [AdminUsageKPI] {
+        if f.free { return freeKPIs(f) }
         let kpis = f.dayMode ? dayKPIs(f) : cycleKPIs(f)
         return f.metersDrawn ? kpis.filter { $0.id != .today } : kpis
     }

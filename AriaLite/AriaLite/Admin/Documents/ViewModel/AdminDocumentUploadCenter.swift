@@ -8,6 +8,8 @@
 //  quindi il foglio si chiude subito e l'invio continua (anche in background, con AdminDocumentUploadSession).
 //  Ogni file ha la sua barra; uno fallito resta con il motivo per riprovarlo o toglierlo. Un 401 si riprova
 //  da solo una volta con un token nuovo. All'avvio ritrova i caricamenti lasciati dall'esecuzione precedente.
+//  Il primo 402 `demo_storage_full` ferma il lotto: gli altri file non ancora arrivati al server si annullano e
+//  restano falliti con lo stesso motivo (avrebbero lo stesso rifiuto); quelli già caricati restano come sono.
 //
 
 import Foundation
@@ -17,8 +19,8 @@ import UIKit
 @MainActor
 @Observable
 final class AdminDocumentUploadCenter {
-    private let backend: AriaBackend
-    private let session: AdminDocumentUploadSession
+    let backend: AriaBackend
+    private let session: any AdminDocumentUploading
     private let store: AdminDocumentUploadStore
 
     /// Un documento è arrivato al server: chi tiene la lista la ricarica.
@@ -27,9 +29,13 @@ final class AdminDocumentUploadCenter {
     private(set) var jobs: [AdminDocumentUploadJob] = []
     /// Frazione inviata (0…1) dei job in corso.
     private(set) var progress: [UUID: Double] = [:]
+    /// Il foglio per scegliere il piano, aperto da [Choose a plan] su un file fallito per lo spazio pieno.
+    var showsPlanPicker = false
     @ObservationIgnored private var didStart = false
+    /// Il motivo del primo "spazio pieno" del lotto: i file che `enqueue` non ha ancora affidato non partono.
+    @ObservationIgnored private var storageFullStop: (message: String, code: String)?
 
-    init(backend: AriaBackend, session: AdminDocumentUploadSession = .shared, store: AdminDocumentUploadStore = .shared) {
+    init(backend: AriaBackend, session: any AdminDocumentUploading = AdminDocumentUploadSession.shared, store: AdminDocumentUploadStore = .shared) {
         self.backend = backend
         self.session = session
         self.store = store
@@ -48,6 +54,18 @@ final class AdminDocumentUploadCenter {
     }
 
     func progress(of job: AdminDocumentUploadJob) -> Double { progress[job.id] ?? 0 }
+
+    /// Il motivo da mostrare per un job fallito. Lo spazio pieno si scrive ora (non quando è fallito): "Choose a plan"
+    /// o "Ask {owner}" dipende da `canChoosePlan`, che può arrivare con GET /v1/me dopo il rifiuto.
+    func failureText(for job: AdminDocumentUploadJob) -> String? {
+        guard job.isStorageFull else { return job.failure }
+        return AriaFreeTierRefusal.storageFullSentence(canChoosePlan: backend.canChoosePlan, ownerName: backend.demoOwnerName)
+    }
+
+    /// Mostrare [Choose a plan] sulla riga: spazio pieno e `canChoosePlan` (mai `isOwner`).
+    func offersPlanChoice(for job: AdminDocumentUploadJob) -> Bool {
+        job.isStorageFull && backend.canChoosePlan
+    }
 
     // MARK: Avvio
 
@@ -91,6 +109,8 @@ final class AdminDocumentUploadCenter {
         }
         defer { if box.id != .invalid { UIApplication.shared.endBackgroundTask(box.id) } }
         var notSaved: [AdminDocumentUploadFile] = []
+        // Un lotto nuovo riparte da zero: il piano scelto o lo spazio liberato dal server valgono da ora.
+        storageFullStop = nil
         for file in files {
             let job = AdminDocumentUploadJob(file: file, companyId: companyId, plantId: plantId, pipelines: pipelines,
                                              replaceExisting: replacing.contains(file.filename))
@@ -102,6 +122,11 @@ final class AdminDocumentUploadCenter {
             }
             jobs.append(job)
             progress[job.id] = 0
+            // Lo spazio si è riempito mentre si affidavano i file: questo resta in lista, fallito, senza partire.
+            if let stop = storageFullStop {
+                markFailed(job.id, message: stop.message, code: stop.code)
+                continue
+            }
             await send(job)
         }
         return notSaved
@@ -110,7 +135,9 @@ final class AdminDocumentUploadCenter {
     func retry(_ job: AdminDocumentUploadJob) async {
         guard var job = store.job(job.id) else { return dismiss(job) }
         job.failure = nil
+        job.failureCode = nil
         job.authRetries = 0
+        storageFullStop = nil
         try? store.save(job)
         replace(job)
         progress[job.id] = 0
@@ -134,6 +161,8 @@ final class AdminDocumentUploadCenter {
     private func send(_ job: AdminDocumentUploadJob) async {
         do {
             let request = try await AdminDocumentsUploadRequest.make(for: job, api: backend.api)
+            // Nel frattempo il lotto è stato fermato (o il job tolto): non parte.
+            guard jobs.contains(where: { $0.id == job.id && !$0.isFailed }) else { return }
             session.enqueue(request, jobId: job.id)
         } catch {
             fail(job.id, error)
@@ -142,7 +171,7 @@ final class AdminDocumentUploadCenter {
 
     // MARK: Eventi
 
-    private func handle(_ event: AdminDocumentUploadSession.Event) {
+    func handle(_ event: AdminDocumentUploadSession.Event) {
         switch event {
         case .progress(let id, let fraction):
             guard jobs.contains(where: { $0.id == id && !$0.isFailed }) else { return }
@@ -155,6 +184,7 @@ final class AdminDocumentUploadCenter {
             guard var job = store.job(id) else { return }
             guard job.authRetries == 0 else { return fail(id, AriaError.http(status: 401, detail: "")) }
             job.failure = nil
+            job.failureCode = nil
             job.authRetries += 1
             try? store.save(job)
             replace(job)
@@ -169,12 +199,31 @@ final class AdminDocumentUploadCenter {
     }
 
     private func fail(_ id: UUID, _ error: any Error) {
-        // Un job tolto dalla lista (invio annullato) non torna.
-        guard jobs.contains(where: { $0.id == id }) else { return }
+        // Un job tolto dalla lista (invio annullato) non torna; uno già fallito tiene il suo motivo
+        // (l'invio annullato dall'arresto del lotto risponde "cancelled": non lo sovrascrive).
+        guard jobs.contains(where: { $0.id == id && !$0.isFailed }) else { return }
         let message = AdminDocumentsFailure.message(for: error, backend: backend) ?? error.localizedDescription
-        store.markFailed(id, message: message)
+        let code = AdminDocumentUploadJob.failureCode(for: error)
+        markFailed(id, message: message, code: code)
+        if code == AriaFreeTierRefusal.Code.storageFull.rawValue { stopBatch(message: message, code: code ?? "") }
+    }
+
+    private func markFailed(_ id: UUID, message: String, code: String?) {
+        store.markFailed(id, message: message, code: code)
         progress[id] = nil
         if let job = store.job(id) { replace(job) }
+    }
+
+    /// Spazio pieno: gli altri file ancora in coda o in invio avrebbero lo stesso 402. Si annullano e restano falliti
+    /// con lo stesso motivo (riprovabili dopo la scelta del piano); i già caricati non sono più in lista.
+    private func stopBatch(message: String, code: String) {
+        storageFullStop = (message, code)
+        let session = session
+        for job in jobs where !job.isFailed {
+            markFailed(job.id, message: message, code: code)
+            let id = job.id
+            Task { await session.cancel(id) }
+        }
     }
 
     private func replace(_ job: AdminDocumentUploadJob) {

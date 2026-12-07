@@ -66,6 +66,10 @@ nonisolated enum AriaError: LocalizedError, Sendable {
     /// 402 `spend_cap_reached` di POST /v1/responses: il tetto di spesa dell'azienda è raggiunto (`overage.at_spend_cap`
     /// "stop"). Risponde prima dello stream; non si riprova. Il testo è quello del server, per i log.
     case spendCapReached(String)
+    /// Un rifiuto del Free plan con un codice noto (`detail.code`): demo finita (402 `demo_ended`), crediti delle
+    /// 24 ore finiti (402 `demo_daily_limit`), spazio pieno (402 `demo_storage_full`) o un rifiuto della scelta del
+    /// piano. Vedi AriaFreeTierRefusal; lo stato della demo si rilegge da GET /v1/me (AriaBackend).
+    case freeTier(AriaFreeTierRefusal)
     case decoding(String)
     case stream(String)
 
@@ -110,6 +114,7 @@ nonisolated enum AriaError: LocalizedError, Sendable {
         case .invalidChoice(_, _, let message): message
         case .spendCapReached:
             String(localized: "Your company's spending limit is reached. An owner or admin can raise it.")
+        case .freeTier(let refusal): refusal.localized
         case .decoding(let message): String(localized: "Invalid server response: \(message)")
         case .stream(let message): message
         }

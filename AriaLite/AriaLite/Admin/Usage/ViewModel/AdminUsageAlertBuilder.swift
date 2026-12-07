@@ -15,6 +15,7 @@ nonisolated enum AdminUsageAlertBuilder {
     /// L'avviso del ciclo, o `nil` quando non ce n'è nessuno (ciclo "ok" o "pacing", il contatore di oggi per un membro).
     static func build(_ f: AdminUsageFacts) -> AdminUsageAlert? {
         if f.closed { return closed(f) }
+        if f.free { return free(f) }
         if f.trial != nil { return trial(f) }
         if let cap = capAlert(f) { return cap }
         if f.dayMode { return day(f) }

@@ -6,7 +6,8 @@
 //
 //  Il passo Piano dell'iscrizione: il listino pubblico (importi come stringa o come numero, `published: false`, listino
 //  senza piani) e la card della demo gratuita (durata, cifre, righe nell'ordine della web, "mai addebitati" solo a tetto
-//  0, righe di sempre senza listino, pulsante, altri piani).
+//  0, righe di sempre senza listino, pulsante, altri piani) e, con `trial.tier == "free"`, la card del piano gratuito
+//  (valori `null` che nascondono la riga, parole del Free solo con quel piano, mai un prezzo).
 //
 
 import Foundation
@@ -286,5 +287,112 @@ struct TrialOfferContent {
         #expect(AriaTrialOffer.tierName("basic_plus") == "Basic Plus")
         #expect(AriaTrialOffer.tierName("enterprise_ar_plus") == "Enterprise AR+")
         #expect(AriaTrialOffer.tierName("starter_pack") == "Starter Pack", "una chiave nuova si legge com'è")
+    }
+}
+
+@Suite("Free plan card")
+struct FreePlanCardContent {
+    private static func freeTrial(days: Int? = 14, users: Int? = 1, gb: Double? = 1, credits: Int? = 120, tasks: Int? = 2,
+                                  price: Decimal? = 0, cap: Decimal? = 0) -> AriaPublicTrial {
+        AriaPublicTrial(days: days, tier: "free", contractPrice: price, userCap: users, kbCapacityGb: gb,
+                        overageSpendCapEur: cap, creditsPerDay: credits, parallelTasks: tasks)
+    }
+
+    private static func offer(_ trial: AriaPublicTrial?) -> AriaTrialOffer {
+        Fixture.offer(Fixture.makeReady(trial))
+    }
+
+    private static let haiku = String(localized: "Haiku by default; Sonnet uses your daily credits faster")
+
+    // MARK: Decodifica
+
+    @Test func nullDaysAndUserCapDecodeAndParallelTasksIsRead() throws {
+        let list = try Fixture.decode(#"""
+        {"published":true,"tiers":[],"trial":{"days":null,"tier":"free","contract_price":null,"user_cap":null,
+         "kb_capacity_gb":1,"overage_spend_cap_eur":null,"credits_per_day":120,"parallel_tasks":2}}
+        """#)
+        let trial = try #require(list.trial, "i null non fanno fallire la prova")
+        #expect(trial.days == nil && trial.userCap == nil && trial.contractPrice == nil)
+        #expect(trial.tier == "free" && trial.isFreeTier)
+        #expect(trial.parallelTasks == 2 && trial.creditsPerDay == 120 && trial.kbCapacityGb == 1)
+    }
+
+    @Test func missingKeysAndTodaysServerStayReadable() throws {
+        let missing = try Fixture.decode(#"{"published":true,"tiers":[],"trial":{"tier":"free"}}"#)
+        #expect(missing.trial?.days == nil && missing.trial?.userCap == nil && missing.trial?.parallelTasks == nil)
+        let published = try Fixture.decode(Fixture.published)
+        let today = try #require(published.trial)
+        #expect(today.days == 14 && today.userCap == 5 && today.parallelTasks == nil && !today.isFreeTier)
+        let bad = try Fixture.decode(#"{"published":true,"tiers":[],"trial":{"tier":"free","days":"x","parallel_tasks":"many"}}"#)
+        #expect(bad.trial != nil && bad.trial?.days == nil && bad.trial?.parallelTasks == nil)
+    }
+
+    // MARK: Parole del Free
+
+    @Test func aFreeTrialUsesTheFreeWordsAndNeverShowsMoney() {
+        let offer = Self.offer(Self.freeTrial())
+
+        #expect(offer.name == AriaUsageConfig.freeTierName)
+        #expect(offer.price == nil && offer.priceUnit == nil, "mai un prezzo sul Free, nemmeno €0")
+        #expect(offer.runsOn == nil)
+        #expect(offer.otherPlansTitle == String(localized: "After your demo"))
+        #expect(offer.figures.map(\.value) == ["1"])
+        #expect(offer.figures.map(\.label) == [String(localized: "user")])
+        let credits = "120"
+        let gb = "1"
+        #expect(offer.lines == [
+            String(localized: "\(credits) AI credits a day"),
+            String(localized: "Uploads stop at \(gb) GB during the demo."),
+            Self.haiku,
+            String(localized: "\(2) parallel agent tasks"),
+        ], "né le quattro claim né le righe del tetto a 0 del piano Basic")
+        #expect(offer.days == 14)
+    }
+
+    @Test func oneCreditIsSingular() {
+        let one = Self.offer(Self.freeTrial(credits: 1))
+        let count = "1"
+        #expect(one.lines.first == String(localized: "\(count) AI credit a day"))
+    }
+
+    @Test func aNullValueHidesItsLine() {
+        let bare = Self.offer(Self.freeTrial(days: nil, users: nil, gb: nil, credits: nil, tasks: nil))
+        #expect(bare.lines == [Self.haiku])
+        #expect(bare.figures.isEmpty)
+        #expect(bare.days == nil)
+        #expect(bare.tagline == String(localized: "Try AriaPLT free"))
+
+        let noTasks = Self.offer(Self.freeTrial(tasks: nil))
+        #expect(noTasks.lines.count == 3)
+        let noUsers = Self.offer(Self.freeTrial(users: nil))
+        #expect(noUsers.figures.isEmpty)
+        #expect(Self.offer(Self.freeTrial(users: 3)).figures.first?.label == String(localized: "users"))
+    }
+
+    // MARK: Basic, come oggi
+
+    @Test func theFreeWordsNeedTierFree() {
+        let basic = Fixture.offer(Fixture.makeReady())
+
+        #expect(basic.name == String(localized: "Free demo"))
+        #expect(basic.price == "€0")
+        #expect(basic.otherPlansTitle == String(localized: "Other plans"))
+        #expect(basic.runsOn != nil)
+        #expect(!basic.lines.contains(Self.haiku))
+        #expect(basic.figures.map(\.value) == ["5", "30", "1.5"])
+        #expect(basic.priceUnit == String(localized: "for \(14) days"))
+    }
+
+    @Test func basicWithNullsHidesLinesWithoutChangingTheRest() {
+        let trial = AriaPublicTrial(days: nil, tier: "basic", contractPrice: 0, userCap: nil, kbCapacityGb: 1.5,
+                                    overageSpendCapEur: 0, creditsPerDay: 30)
+        let offer = Fixture.offer(Fixture.makeReady(trial))
+
+        #expect(offer.name == String(localized: "Free demo"))
+        #expect(offer.figures.map(\.value) == ["30", "1.5"], "senza tetto di utenti niente tessera degli utenti")
+        #expect(offer.tagline == String(localized: "Try AriaPLT free"))
+        #expect(offer.priceUnit == nil, "senza durata niente \"for N days\"")
+        #expect(offer.lines.suffix(2) == [String(localized: "Extra credits are never billed during the trial"),
+                                          String(localized: "Past the included credits, answers continue on a lighter model.")])
     }
 }

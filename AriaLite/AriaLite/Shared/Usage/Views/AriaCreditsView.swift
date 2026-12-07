@@ -12,7 +12,7 @@
 import SwiftUI
 
 struct AriaCreditsView: View {
-    let model: AriaCreditsViewModel
+    @Bindable var model: AriaCreditsViewModel
 
     var body: some View {
         ZStack {
@@ -30,6 +30,7 @@ struct AriaCreditsView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Le impostazioni rileggono ogni 60 s; qui una lettura fresca all'apertura.
         .task { await model.refresh() }
+        .sheet(isPresented: $model.showsPlanPicker) { AriaPlanPickerView(backend: model.backend) }
     }
 
     @ViewBuilder
@@ -84,6 +85,15 @@ struct AriaCreditsView: View {
                 AriaCreditsChart(history: history, accessibilityText: model.chartDescription(history))
                     .padding(16)
                     .background(Color.liteSurface, in: RoundedRectangle(cornerRadius: 16))
+            }
+
+            if model.offersPlanChoice {
+                Button("Choose a plan") { model.choosePlan() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.liteAccent)
+                    .foregroundStyle(Color.liteOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("credits.choosePlan")
             }
         }
     }

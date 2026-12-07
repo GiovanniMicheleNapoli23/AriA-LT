@@ -149,9 +149,11 @@ struct AriaChatComposer: View {
         dynamicTypeSize.isAccessibilitySize || (showsUsageRow && verticalSizeClass != .compact)
     }
 
-    /// "Manage connectors" porta al Marketplace: la tastiera si chiude prima.
+    /// "Manage connectors" porta al Marketplace: la tastiera si chiude prima. Col popover aperto il FocusState da
+    /// solo non basta: si chiede anche a UIKit di lasciare il primo risponditore.
     private func dismissKeyboard() {
         inputFocused.wrappedValue = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private var field: some View {

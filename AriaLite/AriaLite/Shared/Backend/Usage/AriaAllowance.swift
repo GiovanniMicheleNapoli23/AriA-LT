@@ -88,6 +88,9 @@ nonisolated struct AriaAllowance: Decodable, Sendable, Equatable {
             case todayOverageCredits = "today_overage_credits", todayOverageAmount = "today_overage_amount"
         }
 
+        /// Un periodo vuoto: per un'azienda sul piano gratuito, che conta solo la finestra mobile, se il server non lo manda.
+        init() {}
+
         init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             mode = c.ariaLenient(.mode)

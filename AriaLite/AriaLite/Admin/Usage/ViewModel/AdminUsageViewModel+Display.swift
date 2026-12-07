@@ -57,11 +57,11 @@ extension AdminUsageViewModel {
     /// "Billing controls": un titolare, sul ciclo corrente, con la pagina pronta. La scheda del tetto e il suo storico si
     /// aggiungono se c'è un piano assegnato (`hasPlan`).
     var showsBillingControls: Bool {
-        isOwner && !isOnPastCycle && pageState == .ready && facts?.closed == false
+        isOwner && !isOnPastCycle && pageState == .ready && facts?.closed == false && facts?.free != true
     }
 
     /// Un piano è assegnato: la scheda del tetto e lo storico (e le notifiche di soglia del tetto) ci sono.
-    var hasPlan: Bool { facts.map { !$0.noPlan } ?? false }
+    var hasPlan: Bool { facts.map { !$0.noPlan && !$0.free } ?? false }
 
     /// La scheda "Spending limit" di un membro, al posto dei controlli di fatturazione.
     var memberLimit: AdminUsageMemberLimit? { facts.flatMap(AdminUsageMemberLimitBuilder.card) }

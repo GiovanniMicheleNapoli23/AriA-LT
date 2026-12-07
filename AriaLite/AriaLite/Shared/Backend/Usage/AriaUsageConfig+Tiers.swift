@@ -12,6 +12,17 @@
 import Foundation
 
 nonisolated extension AriaUsageConfig {
+    /// La chiave del piano gratuito (`plan.tier`, `trial.tier` del listino). L'unico posto dove la scriviamo: il Free si
+    /// riconosce da qui, mai dai soldi, dal nome o da un `trial` presente.
+    static let freeTierKey = "free"
+
+    /// "Free tier": il nome del piano gratuito, uguale ovunque.
+    static var freeTierName: String { String(localized: "Free tier") }
+
+    /// L'azienda è sul piano gratuito (contratto "The Free plan", §9): conteggio per azienda su 24 ore mobili, nessun
+    /// rinnovo a mezzanotte UTC e nessuna parola dei piani a pagamento.
+    var isFreeTier: Bool { plan?.tier == Self.freeTierKey }
+
     /// Il piano dell'azienda nella lista (`config.tiers[config.plan.tier]`).
     var ownTier: AriaUsageTier? {
         guard let key = plan?.tier else { return nil }

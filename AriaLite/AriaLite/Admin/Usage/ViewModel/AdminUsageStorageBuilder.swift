@@ -13,8 +13,9 @@ import Foundation
 
 nonisolated enum AdminUsageStorageBuilder {
     /// Quale frase del piano si legge: la prima che vale (nessun piano, prova, contratto, altrimenti add-on fatturato).
+    /// `free`: la demo gratuita, dove i caricamenti si fermano al limite (mai "uploads keep working").
     nonisolated enum Wording: Sendable, Equatable {
-        case bill, trial, contract, fallback
+        case bill, trial, contract, fallback, free
     }
 
     static func wording(_ storage: AriaUsageStorage) -> Wording {
@@ -35,7 +36,7 @@ nonisolated enum AdminUsageStorageBuilder {
         guard let used = storage.usedBytes else { return nil }
         let locale = f.locale
         let included: Int? = storage.state != .unlimited && (storage.includedBytes ?? 0) > 0 ? storage.includedBytes : nil
-        let plan = wording(storage)
+        let plan = f.free ? .free : wording(storage)
         let owner = f.owner
         let price = owner && plan == .bill ? storage.pricePerGbMonth : nil
 
@@ -115,7 +116,8 @@ nonisolated enum AdminUsageStorageBuilder {
             }
             let currentPlan = AdminUsageWords.planName(key)
             return AdminUsageMail.action(label: label, subject: String(localized: "\(currentPlan) plan: contact sales"), email: email)
-        case .fallback:
+        case .fallback, .free:
+            // Free plan: il piano si sceglie nell'app (non per email), dalla schermata del blocco o dai banner.
             return nil
         }
     }

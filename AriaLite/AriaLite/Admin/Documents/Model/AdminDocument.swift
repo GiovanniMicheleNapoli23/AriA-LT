@@ -139,6 +139,19 @@ nonisolated enum AdminDocumentDecoding {
     /// Un errore (ErrorDetailResponse `{code, message}`) o una stringa semplice.
     static func errorMessage<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> String? {
         guard let json = try? c.decodeIfPresent(AriaJSON.self, forKey: key) else { return nil }
+        return errorMessage(json)
+    }
+
+    /// Il testo di un errore di run, fase o documento. `demo_daily_limit` (la demo gratuita ha finito i crediti
+    /// delle 24 ore: il caricamento è stato accettato ma la run è fallita) dice di rimandarlo più tardi, mai il
+    /// codice o il testo del server. Tutti i modelli della sezione passano da qui.
+    static func errorMessage(_ json: AriaJSON) -> String? {
+        let dailyLimit = AriaFreeTierRefusal.Code.dailyLimit.rawValue
+        if json.nonEmptyString == dailyLimit || json["code"]?.nonEmptyString == dailyLimit { return waitingForCredits }
         return json.nonEmptyString ?? json["message"]?.nonEmptyString ?? json["code"]?.nonEmptyString
+    }
+
+    static var waitingForCredits: String {
+        String(localized: "Waiting for the free demo's credits to refill — send it again then")
     }
 }

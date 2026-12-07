@@ -14,6 +14,7 @@ nonisolated enum AdminUsageWords {
     /// Il nome di un piano. Una chiave sconosciuta si mostra com'è.
     static func planName(_ key: String) -> String {
         switch key {
+        case AriaUsageConfig.freeTierKey: AriaUsageConfig.freeTierName
         case "free_demo": String(localized: "usage.plan.free_demo", defaultValue: "Free Demo")
         case "basic": String(localized: "usage.plan.basic", defaultValue: "Basic")
         case "basic_plus": String(localized: "usage.plan.basic_plus", defaultValue: "Basic Plus")

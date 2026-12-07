@@ -96,9 +96,11 @@ nonisolated struct AdminDocumentUploadStore: Sendable {
     }
 
     /// Segna il fallimento, se il job c'è ancora (uno tolto dalla lista non torna).
-    func markFailed(_ id: UUID, message: String) {
+    /// `code`: il codice del rifiuto del server (`demo_storage_full`…), per sapere perché è fallito senza leggere il testo.
+    func markFailed(_ id: UUID, message: String, code: String? = nil) {
         guard var job = job(id) else { return }
         job.failure = message
+        job.failureCode = code
         try? save(job)
     }
 

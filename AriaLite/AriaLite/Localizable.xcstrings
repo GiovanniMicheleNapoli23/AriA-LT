@@ -262,6 +262,16 @@
         }
       }
     },
+    "%@ (owner) can choose a plan to keep using AriA." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (proprietario) può scegliere un piano per continuare a usare AriA."
+          }
+        }
+      }
+    },
     "%@ (paused)" : {
       "localizations" : {
         "it" : {
@@ -732,6 +742,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ extra, non addebitati"
+          }
+        }
+      }
+    },
+    "%@ AI credit a day" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ credito IA al giorno"
+          }
+        }
+      }
+    },
+    "%@ AI credits a day" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ crediti IA al giorno"
           }
         }
       }
@@ -2262,6 +2292,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld componenti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days left in your free demo." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day left in your free demo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days left in your free demo."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Manca %lld giorno alla fine della tua demo gratuita."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mancano %lld giorni alla fine della tua demo gratuita."
                 }
               }
             }
@@ -5070,6 +5140,16 @@
         }
       }
     },
+    "After your demo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo la demo"
+          }
+        }
+      }
+    },
     "Afternoon" : {
       "localizations" : {
         "it" : {
@@ -5266,6 +5346,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnosi AI con la causa probabile e i passi di riparazione"
+          }
+        }
+      }
+    },
+    "AI features come back at %@ today." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le funzioni IA tornano disponibili oggi alle %@."
+          }
+        }
+      }
+    },
+    "AI features come back at %@ tomorrow." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le funzioni IA tornano disponibili domani alle %@."
+          }
+        }
+      }
+    },
+    "AI features come back on %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI features come back on %1$@ at %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le funzioni IA tornano disponibili il %1$@ alle %2$@."
+          }
+        }
+      }
+    },
+    "AI features come back when your credits refill." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le funzioni IA tornano quando i tuoi crediti si ricaricano."
+          }
+        }
+      }
+    },
+    "AI features stay paused until a plan is chosen." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le funzioni IA restano in pausa finché non viene scelto un piano."
           }
         }
       }
@@ -7382,6 +7518,16 @@
         }
       }
     },
+    "Ask %@ to choose a plan to add more documents." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %@ di scegliere un piano per aggiungere altri documenti."
+          }
+        }
+      }
+    },
     "Ask AriA" : {
       "localizations" : {
         "en" : {
@@ -7785,6 +7931,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assegnazione rimossa"
+          }
+        }
+      }
+    },
+    "an owner" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un proprietario"
           }
         }
       }
@@ -9726,6 +9882,16 @@
         }
       }
     },
+    "Choose %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli %@"
+          }
+        }
+      }
+    },
     "Choose %@'s new role" : {
       "localizations" : {
         "it" : {
@@ -9778,6 +9944,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli un piano"
+          }
+        }
+      }
+    },
+    "Choose a plan to add more documents." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un piano per aggiungere altri documenti."
           }
         }
       }
@@ -12475,6 +12651,16 @@
         }
       }
     },
+    "credit used" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "credito usato"
+          }
+        }
+      }
+    },
     "credit used this cycle" : {
       "localizations" : {
         "it" : {
@@ -12531,6 +12717,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crediti per azione"
+          }
+        }
+      }
+    },
+    "Credits refill over a rolling 24 hours." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I crediti si ricaricano nelle 24 ore successive al loro uso."
           }
         }
       }
@@ -12623,6 +12819,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crediti usati al giorno negli ultimi 7 giorni: %@"
+          }
+        }
+      }
+    },
+    "credits used" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "crediti usati"
           }
         }
       }
@@ -16488,6 +16694,16 @@
         }
       }
     },
+    "Free tier" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free tier"
+          }
+        }
+      }
+    },
     "Free trial" : {
       "localizations" : {
         "it" : {
@@ -16991,6 +17207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guide"
+          }
+        }
+      }
+    },
+    "Haiku by default; Sonnet uses your daily credits faster" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haiku di base; Sonnet consuma più in fretta i crediti del giorno"
           }
         }
       }
@@ -18531,6 +18757,16 @@
         }
       }
     },
+    "Its owner can choose a plan to keep using AriA." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il proprietario dell'azienda può scegliere un piano per continuare a usare AriA."
+          }
+        }
+      }
+    },
     "Job role" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19150,6 +19386,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modello più leggero in uso"
+          }
+        }
+      }
+    },
+    "Liked what you saw? Choose a plan to keep using AriA. Your data is kept." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti è piaciuto quello che hai visto? Scegli un piano per continuare a usare AriA. I tuoi dati sono conservati."
           }
         }
       }
@@ -24684,6 +24930,16 @@
         }
       }
     },
+    "Only %@ can choose a plan" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo %@ può scegliere un piano"
+          }
+        }
+      }
+    },
     "Only %@ in stock." : {
       "localizations" : {
         "it" : {
@@ -24741,6 +24997,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo proprietari vedono questa sezione."
+          }
+        }
+      }
+    },
+    "Only the company's owner can choose a plan" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo il proprietario dell'azienda può scegliere un piano"
           }
         }
       }
@@ -25115,6 +25381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordini di lavoro aperti"
+          }
+        }
+      }
+    },
+    "Opening AriA…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apertura di AriA…"
           }
         }
       }
@@ -26587,6 +26863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli per Aria"
+          }
+        }
+      }
+    },
+    "Pick the plan you want to continue with. Your data is kept, our team is told and will set it up with you, and nothing is charged now." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il piano con cui vuoi continuare. I tuoi dati sono conservati, il nostro team viene avvisato e lo configurerà con te, e per ora non viene addebitato nulla."
           }
         }
       }
@@ -33710,6 +33996,16 @@
         }
       }
     },
+    "Switch company" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia azienda"
+          }
+        }
+      }
+    },
     "Switch workflows on and off" : {
       "comment" : "Roles & Rights action",
       "localizations" : {
@@ -37159,6 +37455,16 @@
         }
       }
     },
+    "Today is the last day of your free demo." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi è l'ultimo giorno della tua demo gratuita."
+          }
+        }
+      }
+    },
     "Today's and this week's credits could not be loaded. Replies are not affected." : {
       "localizations" : {
         "it" : {
@@ -38733,6 +39039,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I caricamenti continuano in background, anche se esci dall'app."
+          }
+        }
+      }
+    },
+    "Uploads stop at %@ GB during the demo." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante la demo i caricamenti si fermano a %@ GB."
           }
         }
       }
@@ -40900,6 +41216,16 @@
         }
       }
     },
+    "Waiting for the free demo's credits to refill — send it again then" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa che i crediti della demo gratuita si ricarichino — invialo di nuovo allora"
+          }
+        }
+      }
+    },
     "Waiting for the run to finish…" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -40937,6 +41263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avvisi"
+          }
+        }
+      }
+    },
+    "We could not save your choice. Try again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile salvare la scelta. Riprova."
           }
         }
       }
@@ -42525,6 +42861,22 @@
         }
       }
     },
+    "You have %@ left of the %@ in your free demo. Uploads stop at the limit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have %1$@ left of the %2$@ in your free demo. Uploads stop at the limit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti restano %1$@ dei %2$@ inclusi nella demo gratuita. I caricamenti si fermano al limite."
+          }
+        }
+      }
+    },
     "You have %@ left of the %@ in your trial. Uploads keep working past it. Ask an owner to change plan." : {
       "localizations" : {
         "en" : {
@@ -42667,6 +43019,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hai %1$@ in più rispetto ai %2$@ previsti dal contratto. I caricamenti funzionano ancora: contatta le vendite per aggiornarlo."
+          }
+        }
+      }
+    },
+    "You're %@ over the %@ in your free demo. Uploads stop at the limit, and deleting documents does not free space during the demo. Choose a plan to get more room." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're %1$@ over the %2$@ in your free demo. Uploads stop at the limit, and deleting documents does not free space during the demo. Choose a plan to get more room."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai %1$@ in più rispetto ai %2$@ inclusi nella demo gratuita. I caricamenti si fermano al limite e l'eliminazione dei documenti non libera spazio durante la demo. Scegli un piano per avere più spazio."
           }
         }
       }
@@ -42839,6 +43207,16 @@
         }
       }
     },
+    "You've used your free demo's AI credits for the last 24 hours." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai usato i crediti IA della tua demo gratuita per le ultime 24 ore."
+          }
+        }
+      }
+    },
     "Your Aria session has expired. Sign in again." : {
       "localizations" : {
         "en" : {
@@ -42937,6 +43315,22 @@
         }
       }
     },
+    "Your company is %@ over the %@ in its free demo. Uploads stop at the limit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your company is %1$@ over the %2$@ in its free demo. Uploads stop at the limit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua azienda ha %1$@ in più rispetto ai %2$@ inclusi nella demo gratuita. I caricamenti si fermano al limite."
+          }
+        }
+      }
+    },
     "Your company is %@ over the %@ in its trial. Uploads still work. Ask an owner to change plan." : {
       "localizations" : {
         "en" : {
@@ -42979,6 +43373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'azienda ha raggiunto il suo limite di spesa. Un proprietario può alzarlo."
+          }
+        }
+      }
+    },
+    "Your company's free demo has ended." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demo gratuita della tua azienda è terminata."
           }
         }
       }
@@ -43116,6 +43520,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo primo stabilimento è già stato creato."
+          }
+        }
+      }
+    },
+    "Your free demo ends at %@ today." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita termina oggi alle %@."
+          }
+        }
+      }
+    },
+    "Your free demo ends at %@ tomorrow." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita termina domani alle %@."
+          }
+        }
+      }
+    },
+    "Your free demo ends at the end of its last day." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita termina alla fine del suo ultimo giorno."
+          }
+        }
+      }
+    },
+    "Your free demo ends on %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free demo ends on %1$@ at %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita termina il %1$@ alle %2$@."
+          }
+        }
+      }
+    },
+    "Your free demo has ended." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita è terminata."
+          }
+        }
+      }
+    },
+    "Your free demo includes %@ and you have %@ left. Uploads stop at the limit, and deleting documents does not free space during the demo. Choose a plan to get more room." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free demo includes %1$@ and you have %2$@ left. Uploads stop at the limit, and deleting documents does not free space during the demo. Choose a plan to get more room."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua demo gratuita include %1$@ e ti restano %2$@. I caricamenti si fermano al limite e l'eliminazione dei documenti non libera spazio durante la demo. Scegli un piano per avere più spazio."
+          }
+        }
+      }
+    },
+    "Your free demo's storage is full" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazio della tua demo gratuita è pieno"
           }
         }
       }

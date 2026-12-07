@@ -24,6 +24,10 @@ struct ContentView: View {
                     // Appena iscritto: Profilo, Azienda, Stabilimento e Piano prima dell'app.
                     AriaSignUpView(app: viewModel)
                         .transition(.opacity)
+                } else if viewModel.backend.isDemoLocked {
+                    // Demo gratuita finita: la schermata del blocco al posto dell'app (l'azienda resta selezionata).
+                    AriaDemoLockView(app: viewModel)
+                        .transition(.opacity)
                 } else {
                     // Navigazione come Claude mobile: chat al centro, sezioni nella sidebar.
                     AriaShellView(user: user)

@@ -41,8 +41,11 @@ nonisolated struct AriaTurnCreditNote: Equatable, Sendable {
                     parts.append(String(localized: "Effort: \(level)"))
                 }
             }
-            if usage.overage, config?.customerVisibility == true { tags.append(String(localized: "Extra credits")) }
-            if usage.degradedModel { tags.append(String(localized: "Lighter model")) }
+            // Sul piano gratuito niente crediti extra né modello più leggero: sono parole dei piani a pagamento.
+            if config?.isFreeTier != true {
+                if usage.overage, config?.customerVisibility == true { tags.append(String(localized: "Extra credits")) }
+                if usage.degradedModel { tags.append(String(localized: "Lighter model")) }
+            }
         }
         return AriaTurnCreditNote(text: parts.joined(separator: " · "), tags: tags)
     }

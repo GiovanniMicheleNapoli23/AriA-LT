@@ -10,11 +10,14 @@
 import Foundation
 
 nonisolated extension AriaTrialOffer {
-    /// Utenti, crediti AI al giorno e GB di knowledge base: i crediti solo se il listino li dice, i GB solo se noti.
+    /// Utenti, crediti AI al giorno e GB di knowledge base: ogni cifra solo se il listino la dice (un `null` nasconde la sua riga).
     static func makeFigures(_ trial: AriaPublicTrial?, locale: Locale) -> [Figure] {
         guard let trial else { return [] }
-        let users = trial.userCap == 1 ? String(localized: "user") : String(localized: "users")
-        var figures = [Figure(value: number(trial.userCap, locale: locale), label: users)]
+        var figures: [Figure] = []
+        if let cap = trial.userCap {
+            let users = cap == 1 ? String(localized: "user") : String(localized: "users")
+            figures.append(Figure(value: number(cap, locale: locale), label: users))
+        }
         if let credits = trial.creditsPerDay {
             figures.append(Figure(value: number(credits, locale: locale), label: String(localized: "AI credits every day")))
         }

@@ -134,7 +134,10 @@ nonisolated final class AdminDocumentUploadSession: NSObject, URLSessionDataDele
         case .unauthorized:
             store.markFailed(id, message: AriaError.signedOut.localizedDescription)
         case .failed(let error):
-            store.markFailed(id, message: error.localizedDescription)
+            // Un invio annullato da noi (lotto fermato per lo spazio pieno) ha già il suo motivo sul disco.
+            if !Self.isCancelled(error) {
+                store.markFailed(id, message: error.localizedDescription, code: AdminDocumentUploadJob.failureCode(for: error))
+            }
         }
         listener?(.finished(id, outcome))
     }
@@ -166,6 +169,10 @@ nonisolated final class AdminDocumentUploadSession: NSObject, URLSessionDataDele
         } catch {
             return .failed(error)
         }
+    }
+
+    private static func isCancelled(_ error: any Error) -> Bool {
+        (error as? URLError)?.code == .cancelled
     }
 
     private static func jobId(of task: URLSessionTask) -> UUID? {

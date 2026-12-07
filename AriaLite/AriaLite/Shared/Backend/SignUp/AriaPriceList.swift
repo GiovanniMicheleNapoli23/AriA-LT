@@ -80,19 +80,21 @@ nonisolated extension AriaPublicTier: Decodable {
     }
 }
 
-/// Il modello della prova (`trial`): durata, piano su cui gira e i tre limiti. `overageSpendCapEur == 0` vuol dire
-/// che i crediti extra non si addebitano mai.
+/// Il modello della prova (`trial`): durata, piano su cui gira e i limiti. `overageSpendCapEur == 0` vuol dire
+/// che i crediti extra non si addebitano mai. Un valore `null` (o assente) è `nil` e la card non disegna quella riga:
+/// sul piano gratuito `days`, `user_cap` e `parallel_tasks` possono mancare. Solo `tier` serve.
 nonisolated struct AriaPublicTrial: Sendable, Equatable {
-    let days: Int
+    let days: Int?
     let tier: String
     let contractPrice: Decimal?
-    let userCap: Int
+    let userCap: Int?
     let kbCapacityGb: Double?
     let overageSpendCapEur: Decimal?
     let creditsPerDay: Int?
+    let parallelTasks: Int?
 
-    init(days: Int, tier: String, contractPrice: Decimal? = nil, userCap: Int, kbCapacityGb: Double? = nil,
-         overageSpendCapEur: Decimal? = nil, creditsPerDay: Int? = nil) {
+    init(days: Int? = nil, tier: String, contractPrice: Decimal? = nil, userCap: Int? = nil, kbCapacityGb: Double? = nil,
+         overageSpendCapEur: Decimal? = nil, creditsPerDay: Int? = nil, parallelTasks: Int? = nil) {
         self.days = days
         self.tier = tier
         self.contractPrice = contractPrice
@@ -100,7 +102,11 @@ nonisolated struct AriaPublicTrial: Sendable, Equatable {
         self.kbCapacityGb = kbCapacityGb
         self.overageSpendCapEur = overageSpendCapEur
         self.creditsPerDay = creditsPerDay
+        self.parallelTasks = parallelTasks
     }
+
+    /// La prova gira sul piano gratuito (`trial.tier == "free"`): la card usa le parole del Free e non scrive soldi.
+    var isFreeTier: Bool { tier == AriaUsageConfig.freeTierKey }
 }
 
 nonisolated extension AriaPublicTrial: Decodable {
@@ -111,17 +117,19 @@ nonisolated extension AriaPublicTrial: Decodable {
         case kbCapacityGb = "kb_capacity_gb"
         case overageSpendCapEur = "overage_spend_cap_eur"
         case creditsPerDay = "credits_per_day"
+        case parallelTasks = "parallel_tasks"
     }
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(days: try c.decode(Int.self, forKey: .days),
+        self.init(days: AriaPriceListWire.value(c, .days),
                   tier: try c.decode(String.self, forKey: .tier),
                   contractPrice: AriaPriceListWire.amount(c, .contractPrice),
-                  userCap: try c.decode(Int.self, forKey: .userCap),
+                  userCap: AriaPriceListWire.value(c, .userCap),
                   kbCapacityGb: AriaPriceListWire.value(c, .kbCapacityGb),
                   overageSpendCapEur: AriaPriceListWire.amount(c, .overageSpendCapEur),
-                  creditsPerDay: AriaPriceListWire.value(c, .creditsPerDay))
+                  creditsPerDay: AriaPriceListWire.value(c, .creditsPerDay),
+                  parallelTasks: AriaPriceListWire.value(c, .parallelTasks))
     }
 }
 

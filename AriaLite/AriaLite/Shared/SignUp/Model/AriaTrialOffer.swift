@@ -88,21 +88,24 @@ nonisolated struct AriaTrialOffer: Sendable, Equatable {
          language: String = Bundle.main.preferredLocalizations.first ?? "en") {
         let list = state.list
         let trial = list?.trial
-        let days = trial.flatMap { $0.days > 0 ? $0.days : nil }
+        let days = trial?.days.flatMap { $0 > 0 ? $0 : nil }
+        // Il Free si riconosce solo da `trial.tier`: prima del rilascio la prova gira su Basic e la card resta com'è.
+        let free = trial?.isFreeTier == true
         isLoading = state == .loading
         self.days = days
-        name = String(localized: "Free demo")
+        name = free ? AriaUsageConfig.freeTierName : String(localized: "Free demo")
         badge = String(localized: "Free trial")
         tagline = days.map { String(localized: "Try AriaPLT free for \($0) days") } ?? String(localized: "Try AriaPLT free")
         noCard = String(localized: "No card required")
-        let price = trial?.contractPrice.map { Self.money($0, currency: list?.currency ?? "EUR", locale: locale) }
+        // Sul Free mai un prezzo, nemmeno "€0".
+        let price = free ? nil : trial?.contractPrice.map { Self.money($0, currency: list?.currency ?? "EUR", locale: locale) }
         self.price = price
-        priceUnit = price == nil ? nil : trial.map { String(localized: "for \($0.days) days") }
-        figures = Self.makeFigures(trial, locale: locale)
-        runsOn = trial.map { String(localized: "Runs on the \(Self.tierName($0.tier)) plan with these limits:") }
-        lines = Self.makeLines(state: state, list: list, trial: trial, locale: locale)
+        priceUnit = price == nil ? nil : days.map { String(localized: "for \($0) days") }
+        figures = free ? Self.makeFreeFigures(trial, locale: locale) : Self.makeFigures(trial, locale: locale)
+        runsOn = free ? nil : trial.map { String(localized: "Runs on the \(Self.tierName($0.tier)) plan with these limits:") }
+        lines = free ? Self.makeFreeLines(trial, locale: locale) : Self.makeLines(state: state, list: list, trial: trial, locale: locale)
         otherPlans = Self.makeOtherPlans(salesEmail: state.salesEmail)
-        otherPlansTitle = String(localized: "Other plans")
+        otherPlansTitle = free ? String(localized: "After your demo") : String(localized: "Other plans")
         legalPrefix = String(localized: "By continuing, you acknowledge Sinaura · AriaPLT's")
         legalLink = String(localized: "Privacy Policy")
         termsURL = Self.termsLink(language: language)
@@ -123,7 +126,8 @@ nonisolated struct AriaTrialOffer: Sendable, Equatable {
 
     /// Il nome di un piano dalla sua chiave ("basic_plus" → "Basic Plus"); una chiave nuova si legge com'è.
     static func tierName(_ key: String) -> String {
-        tierNames[key] ?? key.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
+        if key == AriaUsageConfig.freeTierKey { return AriaUsageConfig.freeTierName }
+        return tierNames[key] ?? key.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
     }
 
     // MARK: Formati

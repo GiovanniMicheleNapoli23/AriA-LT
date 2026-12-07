@@ -39,6 +39,10 @@ nonisolated enum AriaHTTP {
         let json = try? JSONDecoder().decode(AriaJSON.self, from: data)
         let errorCode = json.flatMap(code(in:))
         let serverDetail = json?["detail"]
+        // Free plan: si decide solo su `detail.code`, prima di ogni altro rifiuto.
+        if let refusal = AriaFreeTierRefusal(detail: serverDetail) {
+            throw AriaError.freeTier(refusal)
+        }
         // 402 al tetto di spesa: `{"error":{"type":"spend_cap_reached","code":402}}`. Il `code` qui è il NUMERO 402,
         // quindi si legge `error.type`.
         if status == 402, json?["error"]?["type"]?.stringValue == "spend_cap_reached" {

@@ -25,17 +25,26 @@ private struct AriaComposerConnectorsAnchor: ViewModifier {
     let access: AriaChatConnectorsAccess?
     /// Prima di passare al Marketplace (la tastiera si chiude).
     let onManage: () -> Void
+    /// "Manage connectors" toccato: il Marketplace si apre solo a popover sparito. Cambiando sezione durante la
+    /// chiusura, UIKit ripristinava la tastiera del campo della chat e restava aperta sul Marketplace.
+    @State private var opensMarketplace = false
 
     func body(content: Content) -> some View {
         if let access {
             content
                 .popover(isPresented: $model.showConnectors, arrowEdge: .bottom) {
                     AriaComposerConnectorsPopover(marketplace: access.marketplace) {
+                        onManage()
+                        opensMarketplace = true
                         model.showConnectors = false
+                    }
+                    .presentationCompactAdaptation(.popover)
+                    .onDisappear {
+                        guard opensMarketplace else { return }
+                        opensMarketplace = false
                         onManage()
                         access.open()
                     }
-                    .presentationCompactAdaptation(.popover)
                 }
         } else {
             content

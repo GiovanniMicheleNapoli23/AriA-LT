@@ -11,12 +11,14 @@
 import Foundation
 
 nonisolated enum AriaEffortNotice {
-    /// `nil` se la risposta non è stata abbassata.
-    static func degradedSentence(_ effort: AriaTurnUsage.Effort) -> String? {
+    /// `nil` se la risposta non è stata abbassata. `isFreeTier`: il tetto di spesa e il modello più leggero sono parole
+    /// dei piani a pagamento; sul Free la frase è quella generica.
+    static func degradedSentence(_ effort: AriaTurnUsage.Effort, isFreeTier: Bool = false) -> String? {
         guard effort.degraded else { return nil }
         let requested = effort.requested.title
         let used = effort.effective.title
-        return switch effort.reason {
+        let reason = isFreeTier && effort.reason == "spend_cap" ? nil : effort.reason
+        return switch reason {
         case "tier":
             String(localized: "You asked for \(requested), but it isn’t available on your plan, so this reply ran at \(used).")
         case "spend_cap":

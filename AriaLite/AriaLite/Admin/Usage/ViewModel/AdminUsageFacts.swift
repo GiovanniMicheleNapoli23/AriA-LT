@@ -29,6 +29,10 @@ nonisolated struct AdminUsageFacts: Sendable {
 
     /// Un titolare (`config.can_manage_plan`): l'unico segnale per le parti da titolare (regola 6).
     let owner: Bool
+    /// L'azienda è sul piano gratuito (`config.isFreeTier`): ore mobili, niente ciclo a pagamento, niente soldi.
+    let free: Bool
+    /// Le parole della pausa (`backend.demoPauseText()`), passate solo se un'azienda gratuita è in pausa.
+    let pause: AriaDemoPauseText?
     let closed: Bool
     let dayMode: Bool
     /// La prova in corso sul ciclo corrente; `nil` su un ciclo chiuso.
@@ -82,7 +86,7 @@ nonisolated struct AdminUsageFacts: Sendable {
     let email: String?
 
     init?(dashboard: AriaUsageDashboard, config: AriaUsageConfig, allowance: AriaAllowance?,
-          locale: Locale = .autoupdatingCurrent) {
+          locale: Locale = .autoupdatingCurrent, pause: AriaDemoPauseText? = nil) {
         guard dashboard.enabled, let period = dashboard.period, let start = period.start, let end = period.end else {
             return nil
         }
@@ -95,12 +99,15 @@ nonisolated struct AdminUsageFacts: Sendable {
         self.locale = locale
 
         owner = config.canManagePlan
+        free = config.isFreeTier
+        self.pause = pause
         closed = period.closed
         dayMode = period.mode == "day"
-        trial = period.closed ? nil : dashboard.trial
-        noPlan = (dashboard.tierSource ?? config.tierSource) != "assignment"
+        // Il Free non è una prova: il `trial` che il server può mandare non cambia le parole, né i soldi.
+        trial = period.closed || free ? nil : dashboard.trial
+        noPlan = !free && (dashboard.tierSource ?? config.tierSource) != "assignment"
         pool = dashboard.mode == .pool
-        seesMoney = !noPlan && config.amountsVisible && dashboard.amountsVisible
+        seesMoney = !free && !noPlan && config.amountsVisible && dashboard.amountsVisible
         textOwner = owner && seesMoney
         currency = dashboard.currency ?? config.currency ?? "EUR"
         included = period.included ?? 0
@@ -112,7 +119,7 @@ nonisolated struct AdminUsageFacts: Sendable {
         } else {
             bySize = false
         }
-        perUser = dashboard.perUserCredits != nil && dashboard.billedUsers != nil && trial == nil
+        perUser = !free && dashboard.perUserCredits != nil && dashboard.billedUsers != nil && trial == nil
 
         let daily: Decimal?
         if let perUser = dashboard.perUserCredits, let users = dashboard.billedUsers {
@@ -129,7 +136,7 @@ nonisolated struct AdminUsageFacts: Sendable {
         self.daily = daily
         todayDaily = period.mode == "day" ? (period.todayIncluded ?? daily) : daily
         todayDay = dashboard.series.last?.day
-        metersDrawn = !period.closed && dashboard.mode != .pool && allowance?.meters != nil
+        metersDrawn = !free && !period.closed && dashboard.mode != .pool && allowance?.meters != nil
         stop = config.atSpendCap == "stop"
         if let allowance, allowance.enabled {
             switch allowance.mode {
@@ -145,9 +152,9 @@ nonisolated struct AdminUsageFacts: Sendable {
         capState = allowance?.spendCap?.state
         capBilled = allowance?.spendCap?.billed
         capPct = dashboard.spendCap?.percent
-        capZero = trial == nil && !noPlan && period.extraCreditsBillable == false
-        showLimitCard = config.canManagePlan && !period.closed && !noPlan
-        if config.canManagePlan, trial == nil, !noPlan, !period.closed, let allowance {
+        capZero = !free && trial == nil && !noPlan && period.extraCreditsBillable == false
+        showLimitCard = !free && config.canManagePlan && !period.closed && !noPlan
+        if !free, config.canManagePlan, trial == nil, !noPlan, !period.closed, let allowance {
             upgradeTier = config.upgradeTarget(period: allowance.period)?.key
         } else {
             upgradeTier = nil

@@ -232,12 +232,15 @@ nonisolated final class AriaAPIClient: Sendable {
         try AriaHTTP.check(response, data)
     }
 
-    /// `X-Access-Version` e i 403 dei diritti, per AriaContext.observe.
+    /// `X-Access-Version` e i 403 dei diritti, per AriaContext.observe; i rifiuti del Free plan, per AriaBackend.
     private func observeAccess(_ response: URLResponse, _ data: Data?) async {
         guard let http = response as? HTTPURLResponse else { return }
         let code = http.statusCode == 403 ? data.flatMap(AriaHTTP.code(from:)) : nil
         await context.observe(status: http.statusCode, version: http.value(forHTTPHeaderField: "X-Access-Version"),
                               code: code)
+        if !(200..<300).contains(http.statusCode), let data, let refusal = AriaFreeTierRefusal(data: data) {
+            context.freeTierRefused(refusal)
+        }
     }
 
     /// Operatore disabilitato a sessione aperta: il backend risponde 403 `not_a_member` ("Not a member of this

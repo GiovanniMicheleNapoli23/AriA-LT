@@ -762,7 +762,12 @@ final class AriaAgentChat {
                         try await api.review(sessionId: sessionId, outcome: review.outcome, rating: review.rating, issues: review.issues)
                         notice = String(localized: "Review saved.")
                     } catch {
-                        lastError = String(localized: "Could not save the review.")
+                        // Pausa della demo: lo dice il suo testo, non "non salvata".
+                        if backend.freeTierMessage(for: error) != nil {
+                            handle(error)
+                        } else {
+                            lastError = String(localized: "Could not save the review.")
+                        }
                     }
                 }
                 if canCloseOut, let choice = AriaCloseoutChoice(details) { pendingCloseout = choice }
@@ -820,8 +825,12 @@ final class AriaAgentChat {
                 learningOutcome?.response = response
             } catch {
                 if learningOutcome?.id == id { learningOutcome = nil }
-                lastError = String(localized: "Could not save to Aria's learned knowledge.")
-                backend.handle(error)
+                if backend.freeTierMessage(for: error) != nil {
+                    handle(error)
+                } else {
+                    lastError = String(localized: "Could not save to Aria's learned knowledge.")
+                    backend.handle(error)
+                }
             }
         }
     }
@@ -848,6 +857,10 @@ final class AriaAgentChat {
         } catch {
             // Backend senza la rotta per l'operatore: "Notify" sparisce, riprovare non servirebbe.
             if backend.markUnavailable(.memoryConfirm, ifRefused: error) { return false }
+            if backend.freeTierMessage(for: error) != nil {
+                handle(error)
+                return false
+            }
             lastError = String(localized: "Could not send it for validation.")
             return false
         }
@@ -1065,15 +1078,25 @@ final class AriaAgentChat {
 
     /// La risposta finisce con un errore (la pausa di una ripresa fallita torna, così si può riprovare).
     private func fail(_ messageId: String, error: any Error, restoring interrupt: AriaInterrupt?) {
+        // Free plan (pausa o demo finita): il testo lo dà il backend con quello che sa della demo, e riprovare subito
+        // darebbe lo stesso rifiuto, come per il limite di spesa.
+        let freeTierText = backend.freeTierMessage(for: error)
         update(messageId) { m in
             m.finished = true
             m.errorIsOffline = AriaHTTP.isOffline(error)
             if case .spendCapReached? = error as? AriaError { m.errorIsFinal = true }
-            m.error = m.errorIsOffline ? AriaError.serverOffline.localizedDescription : error.localizedDescription
+            if freeTierText != nil { m.errorIsFinal = true }
+            m.error = m.errorIsOffline ? AriaError.serverOffline.localizedDescription
+                                       : (freeTierText ?? error.localizedDescription)
             if let interrupt {
                 m.interrupt = interrupt
                 m.interruptOutcome = nil
             }
+        }
+        // Il rifiuto sta già sulla risposta: nessun avviso in più, e mai l'errore globale.
+        if freeTierText != nil {
+            backend.handle(error)
+            return
         }
         handle(error)
     }
@@ -1211,6 +1234,13 @@ final class AriaAgentChat {
     }
 
     private func handle(_ error: any Error) {
+        // Free plan: la pausa non è un errore. Un avviso grigio con le parole della demo (feedback, revisione, memoria,
+        // fai spazio); il banner della pausa dice il resto. Mai l'errore globale (lo scarta già `backend.handle`).
+        if let text = backend.freeTierMessage(for: error) {
+            warning = text
+            backend.handle(error)
+            return
+        }
         if AriaHTTP.isOffline(error) {
             lastError = AriaError.serverOffline.localizedDescription
             lastErrorIsOffline = true
