@@ -14,13 +14,15 @@ import SwiftUI
 
 struct AdminWorkOrdersView: View {
     @Bindable var viewModel: AdminWorkOrdersViewModel
+    /// I dettagli aperti, in pila: della vista, così uscendo dalla sezione (o cambiando azienda) non restano.
+    @State private var path: [AdminWorkOrderRoute] = []
 
     init(viewModel: AdminWorkOrdersViewModel) {
         self.viewModel = viewModel
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 AdminWorkOrderFilterBar(viewModel: viewModel)
                     .ariaReadableWidth()
@@ -52,6 +54,10 @@ struct AdminWorkOrdersView: View {
             .adminWorkOrderQuickActions(viewModel.actions)
         }
         .task(id: viewModel.backend.activePlantId) { await viewModel.loadIfNeeded() }
+        // Ordine toccato in una notifica push: si apre il suo dettaglio.
+        .task(id: viewModel.openRequest) {
+            if let route = await viewModel.requestedRoute() { path = [route] }
+        }
     }
 
     // MARK: Contenuto
