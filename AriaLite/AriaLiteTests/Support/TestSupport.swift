@@ -29,7 +29,7 @@ enum TestEnv {
                                "aria.availability_account",
                                "aria.api_base_url", "aria.auth_base_url",
                                "aria.api_base_url.v2", "aria.auth_base_url.v2", "aria.chat.current_session",
-                               "aria.signing_up"]
+                               "aria.signing_up", "aria.push.device_id", "aria.push.locale"]
     static let keychainAccounts = ["aria.mobile_session", "aria.dev_access_token", "aria.operator_account",
                                    "aria.web_session", "aria.link_session", "aria.link_verifier"]
 

@@ -20,8 +20,15 @@ class AppViewModel {
     let sessions: AriaSessionStore
     /// Lavori assegnati all'account Aria e disponibilità dell'operatore.
     let ariaWorkOrders: AriaWorkOrderStore
-    /// Notifiche push dei lavori assegnati.
+    /// Notifiche push: permesso, token, arrivo e tocco.
     let notifications = AriaPushNotifications.shared
+    /// Il telefono registrato sul backend per le push di chi è dentro.
+    let pushEnrollment: AriaPushEnrollment
+    /// Il tocco su una push: azienda, sezione da aprire, notifica letta.
+    @ObservationIgnored private(set) lazy var pushTaps = AriaPushTapRouter(
+        backend: backend,
+        openTask: { [unowned self] id in ariaWorkOrders.openRequest = id },
+        openWorkOrder: { [unowned self] id in adminWorkOrders.openRequest = id })
     /// Il giro guidato dell'admin, obbligatorio: lo stato sta qui, la shell lo mostra sopra le sezioni.
     let setupTour: AriaSetupTourViewModel
 
@@ -103,6 +110,7 @@ class AppViewModel {
         mainChat = AriaAgentChat(backend: backend, remembersSession: true)
         sessions = AriaSessionStore(backend: backend)
         ariaWorkOrders = AriaWorkOrderStore(backend: backend)
+        pushEnrollment = AriaPushEnrollment(backend: backend)
         setupTour = AriaSetupTourViewModel()
         #if DEBUG
         // UI test: ogni avvio parte da una chat vuota, non dall'ultima conversazione (che può avere una procedura
@@ -118,6 +126,8 @@ class AppViewModel {
         // Chi aveva già un accesso conosce l'app: uscendo non si ritrova la presentazione.
         if loggedInUser != nil { onboarding.markSeen() }
         showsOnboarding = !onboarding.isSeen
+        // APNs dà il token quando vuole (anche uno nuovo): chi è dentro lo registra.
+        notifications.onToken = { [weak self] in self?.registerForPush() }
     }
 
     // MARK: - Dopo il primo fotogramma
@@ -136,6 +146,27 @@ class AppViewModel {
     func refreshSidebar() async {
         await backend.refreshMembership()
         await sessions.load()
+    }
+
+    // MARK: - Notifiche push
+
+    /// Persona dentro, app in primo piano (all'apertura della shell e a ogni ritorno dal background): la lingua delle
+    /// push, il permesso (la prima volta lo chiede) e il telefono sul backend. Il token arriva da APNs dopo, in
+    /// `registerForPush`; permesso negato o tolto da Impostazioni: il telefono registrato si toglie.
+    func enablePush() async {
+        async let locale: Void = pushEnrollment.syncLocale()
+        if await notifications.enable() {
+            await pushEnrollment.register(token: notifications.deviceToken)
+        } else {
+            await pushEnrollment.unregister()
+        }
+        await locale
+    }
+
+    /// Con la sessione ancora chiusa da Face ID all'avvio non si chiama il backend: si registra dopo lo sblocco.
+    private func registerForPush() {
+        guard loggedInUser != nil, lock != .launch else { return }
+        Task { await pushEnrollment.register(token: notifications.deviceToken) }
     }
 
     // MARK: - Presentazione
@@ -165,6 +196,8 @@ class AppViewModel {
         // Sessione sparita dal Keychain: `backend.isSignedIn` è falso e ContentView torna al login.
         lock = .none
         AriaAuthTrace.step("unlock.cleared")
+        // Un token arrivato mentre l'app era chiusa a chiave.
+        registerForPush()
     }
 
     /// Il primo prompt parte da solo appena l'app è in primo piano, una volta per chiusura.
@@ -319,9 +352,11 @@ class AppViewModel {
         // File scaricati, report esportati e foto in cache non restano per chi entra dopo.
         AriaLocalFiles.removeTemporaryDocuments()
         URLCache.shared.removeAllCachedResponses()
+        // Le notifiche già a schermo spariscono subito, senza far aspettare l'uscita (né aspettarla).
+        Task { await notifications.forgetDelivered() }
         Task {
-            // Il token si toglie finché la sessione vale ancora: dopo il server non lo accetterebbe.
-            await notifications.unregister()
+            // Il telefono si toglie dalle push finché la sessione vale ancora: dopo il server non lo accetterebbe.
+            await pushEnrollment.signOut()
             await backend.signOut()
         }
     }

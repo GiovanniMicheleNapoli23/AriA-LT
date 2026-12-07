@@ -4,7 +4,8 @@
 //
 //  Created by Giovanni Michele on 17/10/26.
 //
-//  AriaPushPayload e il token APNs: cosa l'app legge da una notifica e cosa manda al server.
+//  AriaPushPayload, AriaPushRoute e il token APNs: cosa l'app legge da una push, quale sezione apre il tocco e
+//  come scrive il token che manda al server.
 //
 
 import Foundation
@@ -12,41 +13,87 @@ import Testing
 @testable import AriaLite
 
 struct PushPayloadTests {
-    @Test func anAssignedWorkOrderIsRead() {
-        let payload = AriaPushPayload(userInfo: [
-            "aps": ["alert": ["title-loc-key": "WORK_ORDER_ASSIGNED_TITLE", "body": "Pump P-101 inspection"]],
-            "type": "work_order_assigned",
-            "workOrderId": "6710a2f4c9e77b0012ab34cd",
+    private let assigned: [AnyHashable: Any] = [
+        "aps": ["alert": ["title": "New task assigned", "body": "Pump P-101 inspection"], "thread-id": "work_orders"],
+        "notificationId": "n1",
+        "companyId": "c1",
+        "kind": "work_order_assigned",
+        "category": "work_orders",
+        "subjectType": "work_order",
+        "subjectId": "6710a2f4c9e77b0012ab34cd",
+        "path": "/work-orders/6710a2f4c9e77b0012ab34cd",
+    ]
+
+    // MARK: Payload
+
+    @Test func theSixDataKeysAreRead() {
+        let payload = AriaPushPayload(userInfo: assigned)
+
+        #expect(payload == AriaPushPayload(notificationId: "n1", companyId: "c1", kind: "work_order_assigned",
+                                           category: "work_orders", subjectType: "work_order",
+                                           subjectId: "6710a2f4c9e77b0012ab34cd"))
+        #expect(payload?.isWorkOrder == true)
+    }
+
+    @Test func keysUnderDataAreReadToo() {
+        let payload = AriaPushPayload(userInfo: ["aps": ["alert": "x"],
+                                                 "data": ["notificationId": "n2", "subjectType": "member", "subjectId": "u9"]])
+
+        #expect(payload?.notificationId == "n2")
+        #expect(payload?.subjectType == "member")
+    }
+
+    @Test func aNotificationWithoutASubjectIsStillANotification() {
+        let payload = AriaPushPayload(userInfo: ["notificationId": "n3", "companyId": "c1", "kind": "usage_threshold",
+                                                 "category": "usage", "subjectType": "", "subjectId": ""])
+
+        #expect(payload?.subjectType == "")
+        #expect(payload?.isWorkOrder == false)
+    }
+
+    @Test func withoutANotificationIdItIsNotAnAriaNotification() {
+        #expect(AriaPushPayload(userInfo: ["aps": ["alert": "test"]]) == nil)
+        #expect(AriaPushPayload(userInfo: ["notificationId": "  "]) == nil)
+        #expect(AriaPushPayload(userInfo: ["notificationId": 42]) == nil)
+    }
+
+    @Test func aWorkOrderWithoutAnIdOpensNoOrder() {
+        #expect(AriaPushPayload(notificationId: "n", subjectType: "work_order").isWorkOrder == false)
+    }
+
+    // MARK: Sezione
+
+    @Test func aWorkOrderOpensTasksForTheOperatorAndWorkOrdersForTheCompany() {
+        #expect(AriaPushRoute.destination(for: "work_order", operatorLayout: true) == .tasks)
+        #expect(AriaPushRoute.destination(for: "work_order", operatorLayout: false) == .adminWorkOrders)
+    }
+
+    @Test(arguments: [("alarm_event", AriaDestination.adminAlarms), ("spare_part", .spareParts),
+                      ("maintenance_plan", .adminMaintenance), ("approval", .adminAgentStudio),
+                      ("run", .adminAgentStudio), ("connector", .adminMarketplace), ("member", .adminUsers),
+                      ("memory_request", .adminLearnedKnowledge)])
+    func everySubjectWithAScreenOpensItsSection(subject: String, section: AriaDestination) {
+        #expect(AriaPushRoute.destination(for: subject, operatorLayout: false) == section)
+    }
+
+    @Test(arguments: ["closure", "", "something_new"])
+    func aSubjectWithoutAScreenOpensTheChat(subject: String) {
+        #expect(AriaPushRoute.destination(for: subject, operatorLayout: false) == .chat)
+        #expect(AriaPushRoute.destination(for: subject, operatorLayout: true) == .chat)
+    }
+
+    @Test func everySubjectOfTheContractIsKnown() {
+        #expect(AriaPushSubject.allCases.map(\.rawValue).sorted() == [
+            "alarm_event", "approval", "closure", "connector", "maintenance_plan", "member", "memory_request", "run",
+            "spare_part", "work_order",
         ])
-
-        #expect(payload?.kind == .workOrderAssigned)
-        #expect(payload?.workOrderId == "6710a2f4c9e77b0012ab34cd")
     }
 
-    @Test func anUnknownTypeStillOpensTheOrder() {
-        let payload = AriaPushPayload(userInfo: ["type": "work_order_reassigned", "workOrderId": "abc"])
-
-        #expect(payload?.kind == nil)
-        #expect(payload?.workOrderId == "abc")
-    }
-
-    @Test func withoutAnOrderIdThereIsNothingToOpen() {
-        #expect(AriaPushPayload(userInfo: ["type": "work_order_assigned"]) == nil)
-        #expect(AriaPushPayload(userInfo: ["workOrderId": "  "]) == nil)
-        #expect(AriaPushPayload(userInfo: ["workOrderId": 42]) == nil)
-    }
+    // MARK: Token
 
     @Test func theTokenIsLowercaseHex() {
         let token = Data([0x00, 0x0f, 0xa0, 0xff])
 
         #expect(AriaPushNotifications.hex(token) == "000fa0ff")
-    }
-
-    @Test func theAssignedTitleIsTranslated() {
-        // `title-loc-key` cerca la chiave nel catalogo dell'app: se manca, iOS mostra la chiave così com'è.
-        let title = Bundle(for: AriaPushNotifications.self).localizedString(
-            forKey: "WORK_ORDER_ASSIGNED_TITLE", value: nil, table: nil)
-
-        #expect(title != "WORK_ORDER_ASSIGNED_TITLE")
     }
 }

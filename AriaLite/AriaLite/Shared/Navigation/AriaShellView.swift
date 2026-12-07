@@ -119,8 +119,12 @@ struct AriaShellView: View {
 
     private var chat: AriaAgentChat { viewModel.mainChat }
     private var store: AriaSessionStore { viewModel.sessions }
-    /// Task assegnati, disponibilità e notifiche dei lavori sono solo dell'operatore.
+    /// Task assegnati e disponibilità sono solo dell'operatore.
     private var isOperator: Bool { viewModel.backend.usesOperatorLayout }
+    /// Una push toccata si apre ad app sbloccata e con le aziende lette (o da leggere: lo fa AriaPushTapRouter).
+    private var pushTapReady: Bool {
+        viewModel.notifications.pendingTap != nil && viewModel.lock == .none && !viewModel.backend.isLoading
+    }
     /// Le sezioni che la sidebar offre ora: cambiano coi diritti letti da GET /v1/me.
     private var offered: Set<AriaDestination> {
         AriaSidebarSections.destinations(operatorLayout: isOperator, rights: viewModel.backend.rights,
@@ -179,11 +183,10 @@ struct AriaShellView: View {
         // arriva dopo l'avvio (un membro entrato col link della web: `membership.restricted` letta dal bootstrap).
         .task(id: isOperator) {
             guard isOperator else { return }
-            // Il permesso delle notifiche aspetta la risposta dell'utente (la prima volta): i lavori non lo aspettano.
-            let enabling = Task { await viewModel.notifications.enable() }
             await viewModel.ariaWorkOrders.sync()
-            await enabling.value
         }
+        // Le push sono di tutti. Il permesso aspetta la risposta dell'utente (la prima volta): i lavori non lo aspettano.
+        .task { await viewModel.enablePush() }
         // Il ruolo ridà `work_orders` (pausa finita): la coda rimasta sul telefono parte e le liste si rileggono.
         .onChange(of: viewModel.backend.rights.has(.workOrders)) { _, granted in
             guard isOperator, granted else { return }
@@ -231,27 +234,29 @@ struct AriaShellView: View {
             Task { await viewModel.backend.refreshMembershipIfStale(maxAge: AriaShellLifecycle.membershipMaxAge) }
             // Usage aperta: al ritorno in primo piano si rileggono cruscotto e saldo (contratto Usage §3.1).
             if destination == .adminUsage { Task { await viewModel.adminUsage.refresh() } }
+            // Il permesso dato (o tolto) più tardi da Impostazioni, o un token cambiato da APNs: dopo un vero
+            // background. Non aspetta il permesso (né i lavori aspettano lui).
+            if foreground.fromBackground { Task { await viewModel.enablePush() } }
+            Task { await viewModel.notifications.clearBadge() }
             guard isOperator else { return }
-            // Il permesso dato più tardi da Impostazioni, o un token cambiato da APNs: dopo un vero background.
-            // Non aspetta il permesso (né i lavori aspettano lui).
-            if foreground.fromBackground { Task { await viewModel.notifications.enable() } }
+            Task { await viewModel.ariaWorkOrders.sync() }
+        }
+        // Notifica toccata (anche quella che ha aperto l'app): azienda, sezione e "letta" li decide AriaPushTapRouter.
+        .onChange(of: pushTapReady, initial: true) { _, ready in
+            guard ready, let tap = viewModel.notifications.takeTap() else { return }
             Task {
-                await viewModel.notifications.clearBadge()
-                await viewModel.ariaWorkOrders.sync()
+                guard let target = await viewModel.pushTaps.open(tap) else { return }
+                // Un connettore: il Marketplace sui soli connettori.
+                if target == .adminMarketplace, tap.subjectType == AriaPushSubject.connector.rawValue {
+                    openConnectors()
+                } else {
+                    select(target)
+                }
             }
         }
-        // Notifica toccata (anche quella che ha aperto l'app): si va ai task e si apre il lavoro.
-        .onChange(of: viewModel.notifications.pendingWorkOrderId, initial: true) { _, id in
-            guard let id else { return }
-            viewModel.notifications.pendingWorkOrderId = nil
-            // Il ruolo non concede più i lavori: la notifica non apre niente.
-            guard offered.contains(.tasks) else { return }
-            viewModel.ariaWorkOrders.openRequest = id
-            select(.tasks)
-        }
-        // Lavoro arrivato con l'app aperta: la lista si aggiorna da sola.
-        .onChange(of: viewModel.notifications.lastArrival) { _, arrival in
-            guard arrival != nil else { return }
+        // Lavoro arrivato con l'app aperta: la lista dell'operatore si aggiorna da sola.
+        .onChange(of: viewModel.notifications.lastWorkOrderArrival) { _, arrival in
+            guard arrival != nil, isOperator else { return }
             // Più notifiche a raffica fanno un solo aggiornamento.
             lifecycle.workOrderArrived { await viewModel.ariaWorkOrders.refresh() }
         }

@@ -42319,24 +42319,6 @@
         }
       }
     },
-    "WORK_ORDER_ASSIGNED_TITLE" : {
-      "comment" : "Push notification title (APNs title-loc-key) when a work order is assigned to the operator.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New task assigned"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuova attività assegnata"
-          }
-        }
-      }
-    },
     "Worker" : {
       "localizations" : {
         "it" : {
