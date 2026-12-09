@@ -32,8 +32,9 @@ extension AriaWorkOrderStore {
         // I titoli dei problemi di sincronizzazione vengono dalle liste: devono essere già lette.
         restoreIfNeeded()
         // Senza `work_orders` (ruolo tolto o in pausa) la coda resta sul telefono: partirebbe solo per essere
-        // rifiutata e scartata. Parte quando il ruolo torna.
-        guard !isSyncingChanges, network.isOnline, hasWorkOrders, let account, !offline.queue(accountId: account).isEmpty,
+        // rifiutata e scartata. Parte quando il ruolo torna. Lo stesso con l'azienda bloccata per la fine della
+        // prova: ogni chiamata darebbe 402, e la coda riparte quando la shell torna (sblocco).
+        guard !isSyncingChanges, network.isOnline, hasWorkOrders, !backend.isTrialLocked, let account, !offline.queue(accountId: account).isEmpty,
               await prepare() else { return }
         isSyncingChanges = true
         defer { isSyncingChanges = false }
@@ -52,6 +53,10 @@ extension AriaWorkOrderStore {
             } catch {
                 switch Self.classify(error) {
                 case .cancelled:
+                    stoppedEarly = true
+                case .companyLocked:
+                    // Il blocco è arrivato proprio ora: la modifica resta in coda com'è, non è un tentativo fallito.
+                    backend.handle(error)
                     stoppedEarly = true
                 case .retryLater:
                     offline.markAttempt(next.id, error: error.localizedDescription)
@@ -151,6 +156,9 @@ extension AriaWorkOrderStore {
         case cancelled
         /// Rete o server: la modifica resta in coda.
         case retryLater
+        /// 402 `trial_ended`: l'azienda è bloccata per la fine della prova. La modifica resta in coda (i dati non si
+        /// perdono) e non si riprova finché il blocco c'è.
+        case companyLocked
         case signedOut
         /// 404 sull'ordine: non è più dell'operatore.
         case orderGone
@@ -164,6 +172,8 @@ extension AriaWorkOrderStore {
         switch error {
         case AriaError.signedOut:
             return .signedOut
+        case AriaError.trialEnded:
+            return .companyLocked
         case AriaError.workOrder(let code, _):
             // La foto non è arrivata o lo storage è giù: si riprova, non è un rifiuto.
             if code == .photoNotUploaded || code == .storageUnavailable { return .retryLater }

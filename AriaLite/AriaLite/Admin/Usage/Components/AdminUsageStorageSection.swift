@@ -57,6 +57,7 @@ private struct AdminUsageStorageReady: View {
                     footer
                 }
                 if let note = card.contractNote { footnote(note) }
+                if let note = card.uploadsNote { footnote(note) }
                 if let addon = card.addonText { footnote(addon) }
                 if let asOf = card.asOfToday { footnote(asOf) }
                 if let notice = card.notice { noticeView(notice) }

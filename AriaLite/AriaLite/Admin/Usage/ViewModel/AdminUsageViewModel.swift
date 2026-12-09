@@ -52,6 +52,8 @@ final class AdminUsageViewModel {
     var sectionClosed = false
     /// Una chiamata da titolare è stata rifiutata: le parti da titolare si nascondono finché la config non dice altro.
     var ownerRefused = false
+    /// Il selettore del piano, aperto da un [Choose a plan] della pagina.
+    var showsPlanPicker = false
     /// Cresce a ogni uscita dall'account: una risposta partita prima non scrive più.
     var epoch = 0
     /// L'azienda a cui appartiene quello che si tiene: cambiata, si butta tutto (cifre, nomi, ciclo scelto).
@@ -162,13 +164,8 @@ final class AdminUsageViewModel {
         guard let dashboard = shownDashboard, var config = backend.usage.config else { return nil }
         // Un rifiuto da titolare nasconde subito le parti da titolare, prima che la config riletta lo confermi.
         if ownerRefused { config.canManagePlan = false }
-        // Un'azienda gratuita in pausa: le parole della pausa vengono dal backend (/v1/me e l'ultimo rifiuto).
-        let allowance = backend.usage.allowance
-        let reported = allowance?.state ?? dashboard.state
-        let paused = config.isFreeTier && (reported == .overage || reported == .capped || dashboard.state == .overage
-                                          || dashboard.state == .capped)
-        return AdminUsageFacts(dashboard: dashboard, config: config, allowance: allowance, locale: locale,
-                               pause: paused ? backend.demoPauseText() : nil)
+        return AdminUsageFacts(dashboard: dashboard, config: config, allowance: backend.usage.allowance, locale: locale,
+                               canChoosePlan: backend.canChoosePlan)
     }
 
     /// Il saldo si sta leggendo / è fallito, per Today e This week, l'archivio, Live Talk e la scheda del tetto.

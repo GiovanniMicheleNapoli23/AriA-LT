@@ -124,15 +124,13 @@ nonisolated struct AriaAllowanceSummary: Equatable, Sendable {
     /// `nil` quando il saldo non va mostrato: funzione spenta (`enabled == false`), senza ciclo o con una cifra che
     /// serve e non si legge. Un decimale illeggibile è un payload malformato: nessuna cifra.
     /// `canManagePlan`: owner e admin (config `can_manage_plan`), per le frasi "No plan is assigned yet…" e della prova.
-    /// `isFreeTier`: l'azienda è sul piano gratuito (`AriaUsageConfig.isFreeTier`): ore mobili al posto del rinnovo a
-    /// mezzanotte e nessuna parola dei piani a pagamento. `pause`: le parole della pausa (`backend.demoPauseText()`),
-    /// usate se il server dice `overage` o `capped` a un'azienda gratuita.
+    /// `stopsAtCap`: il piano si ferma al limite (`overage.at_spend_cap` = `stop`): al limite di una prova si dice lo
+    /// stop giornaliero, non un modello più leggero.
     static func make(_ allowance: AriaAllowance, now: Date = .now, locale: Locale = .autoupdatingCurrent,
-                     canManagePlan: Bool = false, isFreeTier: Bool = false,
-                     pause: AriaDemoPauseText? = nil) -> AriaAllowanceSummary? {
+                     canManagePlan: Bool = false, stopsAtCap: Bool = false) -> AriaAllowanceSummary? {
         guard allowance.enabled,
-              let f = Figures(allowance, now: now, locale: locale, canManage: canManagePlan, free: isFreeTier,
-                              pause: pause) else { return nil }
+              let f = Figures(allowance, now: now, locale: locale, canManage: canManagePlan, stopsAtCap: stopsAtCap)
+        else { return nil }
         let trigger = f.trigger()
         let tick = f.tick
         let cycleBlock = f.cycleBlock()
@@ -145,7 +143,7 @@ nonisolated struct AriaAllowanceSummary: Equatable, Sendable {
             cycleUsed: f.day ? f.dayConsumed : f.consumed,
             cycleIncluded: f.kind == .noAllowance ? nil : (f.day ? f.dayIncluded : f.included),
             cyclePct: f.kind == .noAllowance ? nil : (f.day ? f.dayPct : f.cyclePct),
-            cycleResets: f.free ? nil : f.period.resetsAt, isDayMode: f.day, tickFraction: tick)
+            cycleResets: f.period.resetsAt, isDayMode: f.day, tickFraction: tick)
     }
 
     // MARK: - Il quando del rinnovo
@@ -165,14 +163,6 @@ nonisolated struct AriaAllowanceSummary: Equatable, Sendable {
         if minutes < 60 { return .soon }
         return .hours(Int((Double(minutes) / 60).rounded()))
     }
-
-    /// Il piano gratuito: i crediti tornano nelle 24 ore mobili, e la finestra dice quando ne libera. Si arrotonda per
-    /// eccesso, mai sotto 1 ("refills in 1 h"); senza `next_refill_at` non c'è un rinnovo da dire.
-    static func rollingRefill(_ next: Date?, now: Date) -> Refill {
-        guard let next else { return .unknown }
-        let hours = Int((next.timeIntervalSince(now) / 3600).rounded(.up))
-        return .hours(max(1, hours))
-    }
 }
 
 // MARK: - Le cifre
@@ -189,10 +179,8 @@ nonisolated extension AriaAllowanceSummary {
         let fallback: Bool
         let day: Bool
         let canManage: Bool
-        /// Piano gratuito: dal solo `plan.tier` della config (vedi `AriaUsageConfig.isFreeTier`).
-        let free: Bool
-        /// Le parole della pausa per un'azienda gratuita; il saldo non le inventa.
-        let pause: AriaDemoPauseText?
+        /// Il piano si ferma al limite (config `overage.at_spend_cap` = `stop`).
+        let stopsAtCap: Bool
         let locale: Locale
         let refill: Refill
         /// La lunghezza della finestra: la dice il server (`window.hours`); 24 solo se un server vecchio non la manda.
@@ -212,20 +200,17 @@ nonisolated extension AriaAllowanceSummary {
         /// Oltre il 100% le risposte passano al modello leggero (nessun credito extra fatturato, con un piano assegnato).
         let lighterModel: Bool
 
-        init?(_ allowance: AriaAllowance, now: Date, locale: Locale, canManage: Bool, free: Bool = false,
-              pause: AriaDemoPauseText? = nil) {
-            // Il Free conta solo la finestra mobile: senza un periodo si legge la finestra.
-            guard let period = allowance.period ?? (free ? AriaAllowance.Period() : nil) else { return nil }
+        init?(_ allowance: AriaAllowance, now: Date, locale: Locale, canManage: Bool, stopsAtCap: Bool = false) {
+            self.stopsAtCap = stopsAtCap
+            guard let period = allowance.period else { return nil }
             // Una cifra che il server ha mandato ma non si legge è un payload malformato: nessuna cifra, mai uno 0 o
             // un ripiego. Solo `null` o assente vuol dire "non dichiarata" (`included`) o "usa l'altra fonte".
             guard !period.unreadable.contains("included"), !period.unreadable.contains("consumed"),
-                  let consumed = period.consumed ?? period.creditsUsed ?? (free ? allowance.window?.consumed : nil)
-            else { return nil }
+                  let consumed = period.consumed ?? period.creditsUsed else { return nil }
             let window = allowance.window
-            let included = (free ? (window?.dailyAllowance ?? period.included) : period.included) ?? 0
+            let included = period.included ?? 0
             let kind: Kind = included <= 0 ? .noAllowance : (window == nil ? .pool : .daily)
-            // Sul Free non esiste il giorno UTC: la finestra mobile è l'unico contatore.
-            let day = !free && period.mode == "day" && kind == .daily
+            let day = period.mode == "day" && kind == .daily
             var dayIncluded: Decimal = 0
             var dayConsumed: Decimal = 0
             if day {
@@ -237,7 +222,7 @@ nonisolated extension AriaAllowanceSummary {
             }
             var cycleShare: Decimal = 0
             // In modalità giorno la quota del ciclo non serve: un `pct` che non si legge non toglie le cifre del giorno.
-            if !day, !free {
+            if !day {
                 guard !period.unreadable.contains("pct") else { return nil }
                 if kind != .noAllowance {
                     guard let share = period.pct else { return nil }
@@ -253,20 +238,13 @@ nonisolated extension AriaAllowanceSummary {
             self.period = period
             self.window = window
             self.kind = kind
-            let reported = kind == .noAllowance ? AriaAllowanceState.ok : (allowance.state ?? .ok)
-            // Sul Free `pacing` (la quota del ciclo) non esiste; `overage` e `capped` sono la pausa.
-            self.state = free && reported == .pacing ? .ok : reported
-            // Un'azienda gratuita non è "in prova": il `trial` che il server può mandare non cambia le parole.
-            self.trial = !free && allowance.trial != nil
-            self.fallback = !free && allowance.tierSource != "assignment"
+            self.state = kind == .noAllowance ? .ok : (allowance.state ?? .ok)
+            self.trial = allowance.trial != nil
+            self.fallback = allowance.tierSource != "assignment"
             self.day = day
             self.canManage = canManage
-            self.free = free
-            self.pause = pause
             self.locale = locale
-            self.refill = free
-                ? AriaAllowanceSummary.rollingRefill(window?.nextRefillAt, now: now)
-                : AriaAllowanceSummary.refillIn(window?.nextRefillAt, now: now)
+            self.refill = AriaAllowanceSummary.refillIn(window?.nextRefillAt, now: now)
             self.windowHours = window?.hours ?? 24
             self.included = included
             self.consumed = consumed
@@ -277,16 +255,12 @@ nonisolated extension AriaAllowanceSummary {
             self.available = available
             self.extra = day ? period.todayOverageCredits : period.overageCredits
             self.amount = day ? period.todayOverageAmount : period.overageAmount
-            self.showMoney = !free && allowance.amountsVisible && allowance.tierSource == "assignment"
-            self.lighterModel = !free && period.extraCreditsBillable == false && allowance.tierSource == "assignment"
+            self.showMoney = allowance.amountsVisible && allowance.tierSource == "assignment"
+            self.lighterModel = period.extraCreditsBillable == false && allowance.tierSource == "assignment"
         }
 
-        /// Un'azienda gratuita con la pausa: il server dice `overage` (o `capped`) e l'app la legge come "0 crediti, riprova più tardi".
-        var pausing: Bool { free && (state == .overage || state == .capped) }
-
         var tone: Tone {
-            if pausing { return .capped }
-            return switch state {
+            switch state {
             case .ok: .normal
             case .notice, .pacing, .overage: .warning
             case .capped: .capped

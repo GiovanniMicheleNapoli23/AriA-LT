@@ -57,23 +57,27 @@ nonisolated enum AdminUsageSpendCapBuilder {
     private static func trialCard(_ f: AdminUsageFacts, cap: AriaSpendCapView) -> AdminUsageSpendCapCard.Trial {
         let ends = f.allowance?.trial?.endsOn ?? f.config.trial?.endsOn
         let reached = f.allowance?.state == .capped
+        let later = String(localized: "You can set your own limit once your plan starts.")
         let body: String
-        if reached, let date = f.day(ends) {
+        if let stop = f.trialStop {
+            // La prova si ferma al limite: si dice lo stop e quando i crediti ripartono, non "modello più leggero".
+            body = [stop.title + ".", stop.restart, later].compactMap { $0 }.joined(separator: " ")
+        } else if reached, !f.stop, let date = f.day(ends) {
             body = String(localized: "The trial's included credits are used, so replies use a lighter model until the trial ends on \(date). Extra credits are never billed during the free trial. You can set your own limit once your plan starts.")
-        } else {
+        } else if !f.extraBillable {
+            // Solo se lo dice il server (`extra_credits_billable` falso).
             body = String(localized: "During the free trial extra credits are never billed. You can set your own limit once your plan starts.")
+        } else {
+            body = later
         }
         var since: String?
         if let from = cap.effectiveFrom, let date = AdminUsageFormat.shortDay(of: from, locale: f.locale) {
             since = String(localized: "per cycle · since \(date)")
         }
-        var choose: AdminUsageMailAction?
-        if let action = AdminUsageAlertBuilder.choosePlan(f), case .plan(let url) = action.kind {
-            choose = AdminUsageMailAction(label: action.label, url: url)
-        }
+        let choose: AdminUsageMailAction? = f.canChoosePlan ? AdminUsagePlanChoice.action : nil
         return AdminUsageSpendCapCard.Trial(
-            // La prova ha sempre €0 di limite: il server non manda un importo vuoto.
-            amount: money(cap.amount ?? 0, f, cap),
+            // Il limite della prova è quello del server: senza importo non se ne scrive uno.
+            amount: cap.amount.map { money($0, f, cap) } ?? "—",
             chip: String(localized: "Free trial"), since: since, body: body, choosePlan: choose)
     }
 

@@ -52,7 +52,7 @@ struct AdminUsageSpendCapCardTests {
     // MARK: Prova
 
     @Test func theFreeTrialIsLockedAtZeroWithOnlyChooseAPlan() throws {
-        let f = try Fx.limitFacts(state: "ok", amount: "0", billed: "0", percent: nil)
+        let f = try Fx.limitFacts(state: "ok", amount: "0", billed: "0", percent: nil, period: ["extra_credits_billable": false])
         let cap = try Fx.capView(["amount": "0", "credits_equivalent": "0", "locked": "trial", "source": "trial", "can_edit": false])
         guard case .trial(let trial) = card(f, cap).content else {
             Issue.record("expected the trial card")
@@ -64,12 +64,12 @@ struct AdminUsageSpendCapCardTests {
         #expect(trial.since == "per cycle · since Nov 3")
         #expect(trial.body == "During the free trial extra credits are never billed. You can set your own limit once your plan starts.")
         #expect(trial.choosePlan?.label == "Choose a plan")
-        #expect(trial.choosePlan?.url.absoluteString == "mailto:sales@example.test?subject=Choose%20a%20plan")
+        #expect(trial.choosePlan?.url == AdminUsagePlanChoice.url, "apre il selettore dell'app, non una mail")
         #expect(!AdminUsageSpendCapFormBuilder.isShown(cap: cap, editing: true))
     }
 
     @Test func aTrialWhoseCreditsAreUsedReadsTheReachedSentenceWithTheEndDate() throws {
-        let f = try Fx.limitFacts(allowanceTop: ["state": "capped", "trial": ["starts_on": "2026-11-10", "ends_on": "2026-11-24", "days_left": 6]])
+        let f = try Fx.limitFacts(degrade: true, allowanceTop: ["state": "capped", "trial": ["starts_on": "2026-11-10", "ends_on": "2026-11-24", "days_left": 6]])
         let cap = try Fx.capView(["amount": "0", "source": "trial"])
         guard case .trial(let trial) = card(f, cap).content else {
             Issue.record("expected the trial card")
@@ -79,7 +79,7 @@ struct AdminUsageSpendCapCardTests {
         #expect(trial.body == "The trial's included credits are used, so replies use a lighter model until the trial ends on Nov 24. Extra credits are never billed during the free trial. You can set your own limit once your plan starts.")
     }
 
-    @Test func theTrialHasNoPlanActionWithoutASalesAddress() throws {
+    @Test func theTrialsPlanActionNeedsNoSalesAddress() throws {
         let f = try Fx.limitFacts(config: ["ui": ["sales_contact_email": ""]])
         let cap = try Fx.capView(["amount": "0", "locked": "trial"])
         guard case .trial(let trial) = card(f, cap).content else {
@@ -87,7 +87,31 @@ struct AdminUsageSpendCapCardTests {
             return
         }
 
-        #expect(trial.choosePlan == nil)
+        #expect(trial.choosePlan?.url == AdminUsagePlanChoice.url)
+    }
+
+    @Test func aTrialThatBillsExtraCreditsDoesNotSayNeverBilled() throws {
+        // `extra_credits_billable` vero: nessuna promessa scritta dall'app.
+        let f = try Fx.limitFacts(state: "ok", amount: "50", billed: "0", percent: nil, period: ["extra_credits_billable": true])
+        let cap = try Fx.capView(["amount": "50", "locked": "trial", "source": "trial", "can_edit": false])
+        guard case .trial(let trial) = card(f, cap).content else {
+            Issue.record("expected the trial card")
+            return
+        }
+
+        #expect(trial.amount == "€50", "il limite è quello del server")
+        #expect(trial.body == "You can set your own limit once your plan starts.")
+    }
+
+    @Test func aTrialLimitTheServerDoesNotStateIsNotWrittenAsZero() throws {
+        let f = try Fx.limitFacts(state: "ok", amount: "0", billed: "0", percent: nil)
+        let cap = try Fx.capView(["amount": nil, "locked": "trial", "source": "trial", "can_edit": false])
+        guard case .trial(let trial) = card(f, cap).content else {
+            Issue.record("expected the trial card")
+            return
+        }
+
+        #expect(trial.amount == "—")
     }
 
     // MARK: Nessun limite

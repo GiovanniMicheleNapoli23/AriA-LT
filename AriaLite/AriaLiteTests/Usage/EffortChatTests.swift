@@ -329,12 +329,13 @@ extension BackendTests {
             #expect(await finished(chat))
 
             let reply = try #require(chat.messages.last)
-            #expect(reply.error == AriaError.spendCapReached("").localizedDescription)
+            #expect(reply.error == backend.spendCapWords(for: AriaSpendCapStop()).sentence)
+            #expect(reply.error?.hasPrefix("Monthly spending limit reached") == true)
             #expect(reply.errorIsFinal)
             #expect(sends.count == 1, "nessun nuovo tentativo")
             #expect(model.failedTurn == nil && !model.canRetry, "niente Riprova")
             #expect(backend.lastError == nil)
-            #expect(chat.lastError != nil, "il banner della chat lo dice")
+            #expect(chat.lastError == nil, "il testo sta già sulla risposta: nessun banner in più")
         }
 
         @Test func anOrdinaryFailureStillOffersRetry() async throws {

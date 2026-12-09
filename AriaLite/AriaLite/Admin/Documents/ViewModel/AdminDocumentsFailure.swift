@@ -6,8 +6,8 @@
 //
 //  Come la sezione Documents racconta un errore. Un 403 è un ruolo senza permesso (es. member che
 //  carica o cancella): si dice chiaramente e si resta dentro. Solo la sessione scaduta passa da `backend.handle`.
-//  Un rifiuto del Free plan (pausa dei crediti, spazio pieno, demo finita) non è mai un'uscita dall'account: ha le
-//  sue parole (`backend.freeTierMessage`) e fa rileggere la demo da GET /v1/me.
+//  Lo stop al tetto di spesa, lo spazio pieno e il blocco di fine prova non sono mai un'uscita dall'account: hanno
+//  le loro parole (`backend.refusalText`).
 //
 
 import Foundation
@@ -21,9 +21,12 @@ enum AdminDocumentsFailure {
         case .signedOut?:
             backend.handle(error)
             return error.localizedDescription
-        case .freeTier(let refusal)?:
-            backend.noteFreeTier(refusal)
-            return backend.freeTierMessage(for: error) ?? error.localizedDescription
+        case .trialEnded?:
+            // Il blocco è la sua schermata: il backend la mostra.
+            backend.handle(error)
+            return error.localizedDescription
+        case .spendCapReached?, .storageFull?:
+            return backend.refusalText(for: error) ?? error.localizedDescription
         case .http(let status, _)? where status == 403:
             return roleMessage
         case .notOnPhone?, .permissionDenied?:

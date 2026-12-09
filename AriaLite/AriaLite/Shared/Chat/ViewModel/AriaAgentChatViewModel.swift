@@ -21,8 +21,8 @@ final class AriaAgentChatViewModel {
     let voice: AriaVoiceViewModel?
     /// Il composer ha la sua logica (bozza, dettatura, contesto): la chat lo tiene e lo consulta.
     let composer: AriaChatComposerViewModel
-    /// Gli avvisi della demo gratuita sopra il composer (pausa dell'IA, giorni rimasti).
-    let demoBanners: AriaDemoChatBannersViewModel
+    /// L'avviso della prova sopra il composer (giorni rimasti, prova finita), per chi può scegliere il piano.
+    let trialNotice: AriaTrialNoticeViewModel
 
     // MARK: - State
 
@@ -58,7 +58,7 @@ final class AriaAgentChatViewModel {
         self.backend = backend
         self.voice = voice
         composer = AriaChatComposerViewModel(chat: chat, backend: backend, voice: voice)
-        demoBanners = AriaDemoChatBannersViewModel(backend: backend)
+        trialNotice = AriaTrialNoticeViewModel(backend: backend)
     }
 
     // MARK: - Derived

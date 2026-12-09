@@ -5,7 +5,7 @@
 //  Created by Giovanni Michele on 27/10/26.
 //
 //  Un file in caricamento: nome, barra con peso e percentuale; se è fallito, il motivo con
-//  "Riprova" e "Togli". Con lo spazio della demo pieno e un utente che può scegliere il piano, anche "Choose a plan".
+//  "Riprova" e "Togli". Con lo spazio di una prova pieno e un utente che può scegliere il piano, anche "Choose a plan".
 //
 
 import SwiftUI
@@ -13,8 +13,6 @@ import SwiftUI
 struct AdminDocumentUploadJobRow: View {
     let job: AdminDocumentUploadJob
     let progress: Double
-    /// Il motivo da mostrare (lo spazio pieno lo scrive il view model con quello che sa della demo).
-    let failure: String?
     var offersPlanChoice = false
     var onChoosePlan: () -> Void = {}
     let onRetry: () -> Void
@@ -27,8 +25,8 @@ struct AdminDocumentUploadJobRow: View {
                 Text(job.filename)
                     .font(.subheadline)
                     .lineLimit(2)
-                if job.isFailed {
-                    Label(failure ?? job.failure ?? "", systemImage: "exclamationmark.triangle")
+                if let failure = job.failure {
+                    Label(failure, systemImage: "exclamationmark.triangle")
                         .font(.caption)
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)

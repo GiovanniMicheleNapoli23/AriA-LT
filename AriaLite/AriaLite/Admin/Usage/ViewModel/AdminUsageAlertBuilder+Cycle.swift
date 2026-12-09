@@ -22,7 +22,7 @@ nonisolated extension AdminUsageAlertBuilder {
             if f.owner {
                 return AdminUsageAlert(
                     tone: .info,
-                    title: String(localized: "No plan is assigned yet; your company runs on Basic."),
+                    title: AriaPlanName.noPlanAssigned(runningOn: f.planKey),
                     body: String(localized: "\(extra) credits past the \(included) included this cycle. They are not billed while no plan is assigned, and answers continue as usual."))
             }
             return AdminUsageAlert(
@@ -35,7 +35,7 @@ nonisolated extension AdminUsageAlertBuilder {
                 return AdminUsageAlert(
                     tone: .warning,
                     title: f.elide(String(localized: "You've used \(pct)% of this cycle's credits")),
-                    body: String(localized: "No plan is assigned yet; your company runs on Basic. Extra credits are not billed, and work continues as usual."))
+                    body: AriaPlanName.noPlanAssignedNotBilled(runningOn: f.planKey))
             }
             return AdminUsageAlert(
                 tone: .warning,
@@ -43,7 +43,7 @@ nonisolated extension AdminUsageAlertBuilder {
                 body: projectedMemberBody(f, projection))
         default:
             return f.owner
-                ? AdminUsageAlert(tone: .info, title: String(localized: "No plan is assigned yet; your company runs on Basic."))
+                ? AdminUsageAlert(tone: .info, title: AriaPlanName.noPlanAssigned(runningOn: f.planKey))
                 : nil
         }
     }

@@ -24,7 +24,7 @@ nonisolated struct AdminUsageAlertAction: Sendable, Equatable, Identifiable {
         case back
         /// "Set a spending limit", "Change limit", "Raise the limit": porta alla scheda del tetto (solo titolari).
         case limit
-        /// "Upgrade to {plan}", "Choose a plan": apre la mail alle vendite (solo titolari).
+        /// "Upgrade to {plan}" apre la mail alle vendite; "Choose a plan" il selettore dell'app (solo titolari).
         case plan(URL)
     }
 

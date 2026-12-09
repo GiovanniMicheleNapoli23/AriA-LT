@@ -227,29 +227,35 @@ nonisolated final class AriaAPIClient: Sendable {
 
     /// Diritti, appartenenza all'azienda ed errori del server su una risposta arrivata.
     private func validate(_ response: URLResponse, _ data: Data) async throws {
-        await observeAccess(response, data)
-        try await checkMembership(response, data)
-        try AriaHTTP.check(response, data)
+        guard let http = response as? HTTPURLResponse else { throw AriaError.stream("No HTTP response") }
+        guard !(200..<300).contains(http.statusCode) else {
+            await observeAccess(http, nil)
+            return
+        }
+        // Il corpo di un rifiuto si legge una volta sola, per tutti e tre i controlli.
+        let json = AriaHTTP.json(data)
+        await observeAccess(http, json)
+        try await checkMembership(http, json, data)
+        try AriaHTTP.check(http, data, json: json)
     }
 
-    /// `X-Access-Version` e i 403 dei diritti, per AriaContext.observe; i rifiuti del Free plan, per AriaBackend.
-    private func observeAccess(_ response: URLResponse, _ data: Data?) async {
+    /// `X-Access-Version` e i 403 dei diritti, per AriaContext.observe; il blocco di fine prova, per AriaBackend.
+    /// `refusal`: il corpo già letto di una risposta fuori da 2xx, `nil` per le altre.
+    private func observeAccess(_ response: URLResponse, _ refusal: AriaJSON?) async {
         guard let http = response as? HTTPURLResponse else { return }
-        let code = http.statusCode == 403 ? data.flatMap(AriaHTTP.code(from:)) : nil
+        let code = http.statusCode == 403 ? refusal.flatMap(AriaHTTP.code(in:)) : nil
         await context.observe(status: http.statusCode, version: http.value(forHTTPHeaderField: "X-Access-Version"),
                               code: code)
-        if !(200..<300).contains(http.statusCode), let data, let refusal = AriaFreeTierRefusal(data: data) {
-            context.freeTierRefused(refusal)
-        }
+        if let lock = AriaTrialEnded(detail: refusal?["detail"]) { context.trialEnded(lock) }
     }
 
     /// Operatore disabilitato a sessione aperta: il backend risponde 403 `not_a_member` ("Not a member of this
     /// company" sui backend precedenti).
     /// Gli altri 403 rifiutano solo quell'azione e non sloggano.
-    private func checkMembership(_ response: URLResponse, _ data: Data) async throws {
-        guard (response as? HTTPURLResponse)?.statusCode == 403, auth.isMobileSession,
-              AriaHTTP.code(from: data) == "not_a_member"
-                || AriaHTTP.detail(from: data) == "Not a member of this company" else { return }
+    private func checkMembership(_ http: HTTPURLResponse, _ json: AriaJSON?, _ data: Data) async throws {
+        guard http.statusCode == 403, auth.isMobileSession,
+              json.flatMap(AriaHTTP.code(in:)) == "not_a_member"
+                || AriaHTTP.detail(in: json, raw: data) == "Not a member of this company" else { return }
         await auth.discardSession()
         throw AriaError.signedOut
     }

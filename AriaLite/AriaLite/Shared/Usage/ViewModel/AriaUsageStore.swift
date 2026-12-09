@@ -206,7 +206,9 @@ final class AriaUsageStore {
     }
 
     private func loadAllowance(afterEvent: Bool) async {
-        guard let backend = readyBackend() else { return }
+        // Azienda bloccata a fine prova: il saldo risponderebbe solo 402 (contratto "Trial settings", §3). Si
+        // rilegge allo sblocco (`companyChanged`).
+        guard let backend = readyBackend(), !backend.isTrialLocked else { return }
         if let task = allowanceTask {
             // La risposta in volo è partita prima dell'evento: può non contarlo, si rilegge appena finisce.
             if afterEvent { allowanceIsDirty = true }

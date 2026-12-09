@@ -27,8 +27,8 @@ nonisolated extension AdminUsageKPIBuilder {
         } else if f.capZero, notBilledAtZero || positive {
             // `extra_credits_billable` falso su un piano a pagamento è un tetto di 0 euro: lo dice il server.
             if f.textOwner {
-                let cap = f.money(0)
-                tile.sub = String(localized: "Not billed: limit \(cap)")
+                // L'importo del limite è quello del server; senza, si dice solo che non si addebita.
+                tile.sub = f.capText.map { String(localized: "Not billed: limit \($0)") } ?? String(localized: "Not billed")
             } else {
                 tile.sub = positive ? memberLine(kind) : noneLine(kind)
             }

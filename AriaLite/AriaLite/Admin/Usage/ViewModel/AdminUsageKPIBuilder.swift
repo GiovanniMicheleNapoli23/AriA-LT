@@ -13,7 +13,6 @@ import Foundation
 
 nonisolated enum AdminUsageKPIBuilder {
     static func build(_ f: AdminUsageFacts) -> [AdminUsageKPI] {
-        if f.free { return freeKPIs(f) }
         let kpis = f.dayMode ? dayKPIs(f) : cycleKPIs(f)
         return f.metersDrawn ? kpis.filter { $0.id != .today } : kpis
     }
@@ -29,7 +28,8 @@ nonisolated enum AdminUsageKPIBuilder {
         kpis.append(cycleTile(f))
         kpis.append(includedTile(f))
         if !f.closed { kpis.append(projectionTile(f)) }
-        if f.trial != nil {
+        // "Mai addebitati" solo se lo dice il server (`extra_credits_billable` falso), non perché è una prova.
+        if f.trial != nil, !f.extraBillable {
             kpis.append(figure(.extra, String(localized: "usage.kpi.extra", defaultValue: "Extra credits"),
                                f.period.overageCredits, f, sub: String(localized: "Never billed during the trial")))
         } else {
@@ -51,9 +51,7 @@ nonisolated enum AdminUsageKPIBuilder {
                 ? String(localized: "\(perUserText) per user a day × \(count) user")
                 : String(localized: "\(perUserText) per user a day × \(count) users")
         } else if let daily = f.daily.map(f.credits) {
-            sub = f.trial != nil
-                ? String(localized: "\(daily) a day for your one user")
-                : String(localized: "\(daily) a day included")
+            sub = String(localized: "\(daily) a day included")
         }
         return figure(.today, String(localized: "usage.kpi.today", defaultValue: "Today"), f.dashboard.todayCredits, f, sub: sub)
     }

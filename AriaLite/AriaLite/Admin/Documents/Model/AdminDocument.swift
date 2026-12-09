@@ -142,16 +142,15 @@ nonisolated enum AdminDocumentDecoding {
         return errorMessage(json)
     }
 
-    /// Il testo di un errore di run, fase o documento. `demo_daily_limit` (la demo gratuita ha finito i crediti
-    /// delle 24 ore: il caricamento è stato accettato ma la run è fallita) dice di rimandarlo più tardi, mai il
-    /// codice o il testo del server. Tutti i modelli della sezione passano da qui.
+    /// Il testo di un errore di run, fase o documento. `spend_cap_reached` (il caricamento è stato accettato ma il
+    /// run si è fermato al tetto di spesa, contratto "Trial settings" §5) arriva come codice nudo, senza l'ora della
+    /// ripartenza: si dice con le parole dello stop, mai col codice o col testo del server. Tutti i modelli della
+    /// sezione passano da qui.
     static func errorMessage(_ json: AriaJSON) -> String? {
-        let dailyLimit = AriaFreeTierRefusal.Code.dailyLimit.rawValue
-        if json.nonEmptyString == dailyLimit || json["code"]?.nonEmptyString == dailyLimit { return waitingForCredits }
+        let stop = AriaSpendCapStop.code
+        if json.nonEmptyString == stop || json["code"]?.nonEmptyString == stop {
+            return AriaSpendCapWords.make(stop: AriaSpendCapStop()).sentence
+        }
         return json.nonEmptyString ?? json["message"]?.nonEmptyString ?? json["code"]?.nonEmptyString
-    }
-
-    static var waitingForCredits: String {
-        String(localized: "Waiting for the free demo's credits to refill — send it again then")
     }
 }

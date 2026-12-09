@@ -53,19 +53,18 @@ actor AriaContext {
     /// La sessione segue il ruolo: un `operation_forbidden` può voler dire che il server ha spento l'interruttore.
     private var followsRole = false
 
-    /// I rifiuti del Free plan visti su qualunque risposta (402 `demo_*`, 409 `not_on_free_tier`): AriaBackend blocca
-    /// l'app su `demo_ended` e rilegge la demo da GET /v1/me.
-    nonisolated let freeTierSignals: AsyncStream<AriaFreeTierRefusal>
-    private nonisolated let freeTierSignal: AsyncStream<AriaFreeTierRefusal>.Continuation
+    /// I 402 `trial_ended` visti su qualunque risposta: AriaBackend blocca l'app e rilegge GET /v1/me.
+    nonisolated let trialEndedSignals: AsyncStream<AriaTrialEnded>
+    private nonisolated let trialEndedSignal: AsyncStream<AriaTrialEnded>.Continuation
 
     init() {
         (accessSignals, accessSignal) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
-        (freeTierSignals, freeTierSignal) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(4))
+        (trialEndedSignals, trialEndedSignal) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
     }
 
-    /// Una risposta con un rifiuto del Free plan.
-    nonisolated func freeTierRefused(_ refusal: AriaFreeTierRefusal) {
-        freeTierSignal.yield(refusal)
+    /// Una risposta con il blocco di fine prova. Ne resta in attesa al più uno: la schermata è una sola.
+    nonisolated func trialEnded(_ lock: AriaTrialEnded) {
+        trialEndedSignal.yield(lock)
     }
 
     /// Dopo ogni GET /v1/me (o all'uscita, con `nil`).

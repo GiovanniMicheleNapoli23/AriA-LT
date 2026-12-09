@@ -33,10 +33,10 @@ struct AriaChatDock: View {
             withAnimation(.spring(duration: 0.45, bounce: 0.12)) { model.panel = new }
         }
         .onAppear { model.panel = model.wantedPanel }
-        // I giorni rimasti della demo: si legge la casella all'apertura e quando la demo cambia giorno, mai su un timer.
-        .task(id: model.demoBanners.daysLeft.loadKey) { await model.demoBanners.daysLeft.load() }
-        // [Choose a plan] della pausa e dei giorni rimasti: il foglio si chiude da sé.
-        .sheet(isPresented: Bindable(model.demoBanners).isChoosingPlan) {
+        // Gli avvisi della prova: la casella si legge all'apertura e quando cambia l'azienda o la prova, mai su un timer.
+        .task(id: model.trialNotice.loadKey) { await model.trialNotice.load() }
+        // [Choose a plan] dell'avviso della prova.
+        .sheet(isPresented: Bindable(model.trialNotice).isChoosingPlan) {
             AriaPlanPickerView(backend: model.backend)
         }
         // Qui e non sull'avviso: salvato lo stabilimento l'avviso sparisce, il foglio deve potersi chiudere da sé.
@@ -120,7 +120,7 @@ private struct AriaChatDockNotices: View {
                     if let app { model.startCreatingPlant(in: app.adminPlants) }
                 }
             }
-            AriaDemoChatBanner(model: model.demoBanners)
+            AriaTrialNoticeBanner(model: model.trialNotice)
             if let notice = model.notice {
                 AriaChatNoticeBanner(notice: notice) { model.dismissNotice() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))

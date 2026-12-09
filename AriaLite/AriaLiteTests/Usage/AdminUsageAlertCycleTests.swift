@@ -166,7 +166,7 @@ struct AdminUsageAlertCycleTests {
         let member = try #require(try Fx.adminAlert(board, config: Fx.memberAdminConfig()))
 
         #expect(owner.tone == .info)
-        #expect(owner.title == "No plan is assigned yet; your company runs on Basic.")
+        #expect(owner.title == "No plan is assigned yet; your company runs on Professional.", "il piano è quello che dice il server")
         #expect(owner.body == "250.5 credits past the 5,250 included this cycle. They are not billed while no plan is assigned, and answers continue as usual.")
         #expect(member.tone == .warning)
         #expect(member.title == "Your company is using extra credits")
@@ -180,7 +180,7 @@ struct AdminUsageAlertCycleTests {
 
         #expect(owner.tone == .warning)
         #expect(owner.title == "You've used 73% of this cycle's credits")
-        #expect(owner.body == "No plan is assigned yet; your company runs on Basic. Extra credits are not billed, and work continues as usual.")
+        #expect(owner.body == "No plan is assigned yet; your company runs on Professional. Extra credits are not billed, and work continues as usual.")
         #expect(member.title == "Your company has used 73% of this cycle's credits")
         #expect(member.body == "At this pace it will use about 1,137.3 extra credits by Nov 30. Owners have been notified.")
     }
@@ -190,7 +190,7 @@ struct AdminUsageAlertCycleTests {
         let owner = try #require(try Fx.adminAlert(board))
 
         #expect(owner.tone == .info)
-        #expect(owner.title == "No plan is assigned yet; your company runs on Basic.")
+        #expect(owner.title == "No plan is assigned yet; your company runs on Professional.", "il piano è quello che dice il server")
         #expect(owner.body == nil)
         #expect(try Fx.adminAlert(board, config: Fx.memberAdminConfig()) == nil)
     }
@@ -211,7 +211,7 @@ struct AdminUsageAlertCycleTests {
         let alert = try #require(try Fx.adminAlert(board))
 
         #expect(alert.title == "You've used 80% of today's credits")
-        #expect(alert.body == "No plan is assigned yet; your company runs on Basic. Extra credits are not billed, and work continues as usual.")
+        #expect(alert.body == "No plan is assigned yet; your company runs on Professional. Extra credits are not billed, and work continues as usual.")
     }
 
     // MARK: 6. Ciclo

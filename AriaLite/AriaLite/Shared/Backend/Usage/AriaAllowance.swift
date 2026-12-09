@@ -88,9 +88,6 @@ nonisolated struct AriaAllowance: Decodable, Sendable, Equatable {
             case todayOverageCredits = "today_overage_credits", todayOverageAmount = "today_overage_amount"
         }
 
-        /// Un periodo vuoto: per un'azienda sul piano gratuito, che conta solo la finestra mobile, se il server non lo manda.
-        init() {}
-
         init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             mode = c.ariaLenient(.mode)
@@ -183,6 +180,9 @@ nonisolated struct AriaAllowance: Decodable, Sendable, Equatable {
     var meters: Meters?
     /// I crediti di oggi (giorno UTC), da `today.credits`: servono nel modo "day".
     var todayCredits: Decimal?
+    /// Quando i crediti di oggi ripartono (`today.resets_at`, un istante UTC): l'ora dello stop giornaliero quando il
+    /// rifiuto non la porta (un turno già in streaming, un blocco di un workflow).
+    var todayResetsAt: Date?
     /// Sempre 7 giorni, il più vecchio per primo.
     var lastDays: [Day] = []
     /// Le quote a cui il cliente viene avvisato; la più bassa sotto 1 è la tacca sulle barre.
@@ -205,7 +205,7 @@ nonisolated struct AriaAllowance: Decodable, Sendable, Equatable {
         case lastDays = "last_days", noticeThresholds = "notice_thresholds", spendCap = "spend_cap", liveTalk = "live_talk"
     }
 
-    private enum TodayKeys: String, CodingKey { case credits }
+    private enum TodayKeys: String, CodingKey { case credits, resetsAt = "resets_at" }
 
     init() {}
 
@@ -223,6 +223,7 @@ nonisolated struct AriaAllowance: Decodable, Sendable, Equatable {
         meters = c.ariaLenient(.meters)
         if let today = try? c.nestedContainer(keyedBy: TodayKeys.self, forKey: .today) {
             todayCredits = today.ariaDecimal(.credits)
+            todayResetsAt = AriaDate.parse(today.ariaLenient(String.self, .resetsAt))
         }
         lastDays = (c.ariaLenient([AriaLenient<Day>].self, .lastDays) ?? []).compactMap(\.value)
         noticeThresholds = (c.ariaLenient([AriaWireDecimal].self, .noticeThresholds) ?? []).compactMap(\.value)

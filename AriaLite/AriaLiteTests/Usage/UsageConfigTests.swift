@@ -273,9 +273,10 @@ struct UsageSpendCapTests {
     @Test func aSpendCapRefusalIsItsOwnError() throws {
         let error = try #require(check(402, #"{"error":{"type":"spend_cap_reached","message":"Limit reached","code":402,"request_id":"r1"}}"#))
 
-        guard case .spendCapReached(let message) = error else { Issue.record("atteso .spendCapReached, trovato \(error)"); return }
-        #expect(message == "Limit reached")
-        #expect(error.errorDescription == "Your company's spending limit is reached. An owner or admin can raise it.")
+        guard case .spendCapReached(let stop) = error else { Issue.record("atteso .spendCapReached, trovato \(error)"); return }
+        #expect(stop == AriaSpendCapStop(), "senza `error.details` non c'è un'ora né un 'in prova'")
+        #expect(error.errorDescription?.hasPrefix("Monthly spending limit reached") == true)
+        #expect(error.errorDescription?.contains("Limit reached") == false, "il testo del server non si mostra mai")
     }
 
     @Test func anotherPaymentErrorStaysAGenericHTTPError() throws {

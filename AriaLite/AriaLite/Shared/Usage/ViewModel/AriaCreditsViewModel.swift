@@ -45,11 +45,12 @@ final class AriaCreditsViewModel {
 
     var usage: AriaUsageStore { backend.usage }
 
-    /// Il selettore del piano, aperto da [Choose a plan] sotto le cifre della demo gratuita.
+    /// Il selettore del piano, aperto da [Choose a plan] sotto le cifre della prova.
     var showsPlanPicker = false
 
-    /// [Choose a plan] in qualunque momento della demo (contratto §7): solo sul Free plan e solo se `canChoosePlan`.
-    var offersPlanChoice: Bool { (usage.config?.isFreeTier ?? false) && backend.freeTier != nil && backend.canChoosePlan }
+    /// [Choose a plan] in qualunque momento della prova (contratto "Trial settings", §4): finché il server dice che
+    /// l'azienda è in prova (`trial` della config, mai il nome del piano) e solo a chi può scegliere.
+    var offersPlanChoice: Bool { backend.isOnTrial && backend.canChoosePlan }
 
     func choosePlan() {
         guard offersPlanChoice else { return }
@@ -61,11 +62,8 @@ final class AriaCreditsViewModel {
     /// Il saldo già letto dalle view: `nil` se la funzione è spenta o non c'è ancora una cifra.
     var summary: AriaAllowanceSummary? {
         guard !usage.isUnavailable, let allowance = usage.allowance else { return nil }
-        // Piano gratuito: lo dice solo la config (`plan.tier`). Le parole della pausa servono solo se il server la dice.
-        let free = usage.config?.isFreeTier ?? false
-        let paused = allowance.state == .overage || allowance.state == .capped
         return AriaAllowanceSummary.make(allowance, canManagePlan: usage.config?.canManagePlan ?? false,
-                                         isFreeTier: free, pause: free && paused ? backend.demoPauseText() : nil)
+                                         stopsAtCap: usage.config?.atSpendCap == "stop")
     }
 
     var state: State {

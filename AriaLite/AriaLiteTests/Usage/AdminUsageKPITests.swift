@@ -119,10 +119,13 @@ struct AdminUsageKPITests {
     }
 
     @Test func theFreeTrialHasItsOwnLinesAndNeverBillsExtraCredits() throws {
-        let board = try Fx.adminDashboard(period: ["included": "750"], top: Fx.trialTop)
+        let board = try Fx.adminDashboard(period: ["included": "750", "extra_credits_billable": false], top: Fx.trialTop)
         let list = try tiles(board)
+        // "Mai addebitati" lo dice il server, non il fatto che sia una prova.
+        let billable = try tiles(Fx.adminDashboard(period: ["included": "750", "extra_credits_billable": true], top: Fx.trialTop))
+        #expect(try tile(.extra, billable).sub != "Never billed during the trial")
 
-        #expect(try tile(.today, list).sub == "25 a day for your one user")
+        #expect(try tile(.today, list).sub == "25 a day included")
         #expect(try tile(.included, list).sub == "25 a day × 30 trial days")
         #expect(try tile(.extra, list).sub == "Never billed during the trial")
     }
@@ -224,7 +227,8 @@ struct AdminUsageKPITests {
         let zero = try extra(["extra_credits_billable": false])
         let member = try extra(["overage_credits": "250.5", "extra_credits_billable": false], member: true)
 
-        #expect(positive.sub == "Not billed: limit €0")
+        // L'importo del limite è del server: qui non lo manda, e l'app non scrive "€0" di suo.
+        #expect(positive.sub == "Not billed")
         #expect(!positive.isExtra)
         // Il tile del ciclo lo dice solo quando ci sono extra; con zero extra legge il prezzo.
         #expect(zero.sub == "€0.16 per extra credit")
@@ -288,8 +292,8 @@ struct AdminUsageKPITests {
     @Test func dayModeSaysNotBilledOnBothExtraTilesEvenAtZero() throws {
         let list = try tiles(dayBoard(["extra_credits_billable": false]))
 
-        #expect(try tile(.extraToday, list).sub == "Not billed: limit €0")
-        #expect(try tile(.extraCycle, list).sub == "Not billed: limit €0")
+        #expect(try tile(.extraToday, list).sub == "Not billed")
+        #expect(try tile(.extraCycle, list).sub == "Not billed")
     }
 
     @Test func dayModeDropsTheTodayTileWhereTheMeterIsDrawn() throws {

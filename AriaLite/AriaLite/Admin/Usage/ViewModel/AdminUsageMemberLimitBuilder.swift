@@ -13,7 +13,7 @@ import Foundation
 nonisolated enum AdminUsageMemberLimitBuilder {
     /// La scheda; `nil` per un titolare (ha i controlli di fatturazione), su un ciclo chiuso, senza tetto o senza importo.
     static func card(_ f: AdminUsageFacts) -> AdminUsageMemberLimit? {
-        guard !f.free, !f.owner, !f.closed, let cap = f.dashboard.spendCap, let amount = cap.amount else { return nil }
+        guard !f.owner, !f.closed, let cap = f.dashboard.spendCap, let amount = cap.amount else { return nil }
         let reached = cap.status == .reached
         var reachedNote: String?
         if reached, f.stop, let date = f.day(AdminUsageFormat.nextDay(f.end)) {
@@ -35,6 +35,6 @@ nonisolated enum AdminUsageMemberLimitBuilder {
 
     /// "Amounts in EUR, the spending limit and usage notices are managed by owners.": sotto tutto, su ogni ciclo, a chi non è titolare.
     static func footerNote(_ f: AdminUsageFacts) -> String? {
-        f.owner || f.free ? nil : String(localized: "Amounts in EUR, the spending limit and usage notices are managed by owners.")
+        f.owner ? nil : String(localized: "Amounts in EUR, the spending limit and usage notices are managed by owners.")
     }
 }
