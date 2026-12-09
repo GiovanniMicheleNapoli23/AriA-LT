@@ -96,4 +96,22 @@ struct PushPayloadTests {
 
         #expect(AriaPushNotifications.hex(token) == "000fa0ff")
     }
+
+    // MARK: Tocco
+
+    /// iOS dà il tocco su un thread qualunque; UIKit vuole la risposta sul main thread, o l'app crasha.
+    @Test @MainActor func aTapFromABackgroundThreadAnswersOnTheMainThread() async {
+        let notifications = AriaPushNotifications.shared
+        _ = notifications.takeTap()
+        let payload = AriaPushPayload(notificationId: "n1", kind: "work_order_assigned")
+
+        let answeredOnMain = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async {
+                notifications.tapped(payload) { continuation.resume(returning: Thread.isMainThread) }
+            }
+        }
+
+        #expect(answeredOnMain)
+        #expect(notifications.takeTap() == payload)
+    }
 }

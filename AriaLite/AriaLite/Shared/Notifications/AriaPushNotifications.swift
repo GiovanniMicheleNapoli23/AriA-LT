@@ -140,10 +140,23 @@ extension AriaPushNotifications: UNUserNotificationCenterDelegate {
         return [.banner, .list, .sound]
     }
 
+    /// Il tocco. Non la variante `async`: quella chiama il completion handler da un thread in background, e UIKit
+    /// sul telefono vuole la risposta al tocco sul main thread (crash appena si tocca la notifica).
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              let payload = AriaPushPayload(userInfo: response.notification.request.content.userInfo) else { return }
-        await opened(payload)
+                                            didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let payload = response.actionIdentifier == UNNotificationDefaultActionIdentifier
+            ? AriaPushPayload(userInfo: response.notification.request.content.userInfo)
+            : nil
+        nonisolated(unsafe) let completion = completionHandler
+        tapped(payload) { completion() }
+    }
+
+    /// Da qualunque thread: la notifica toccata passa alla shell e `completion` parte sul main thread, dopo.
+    nonisolated func tapped(_ payload: AriaPushPayload?, completion: @escaping @Sendable () -> Void) {
+        Task { @MainActor in
+            if let payload { opened(payload) }
+            completion()
+        }
     }
 }
