@@ -5,7 +5,7 @@
 //  Created by Giovanni Michele on 13/11/26.
 //
 //  "Primi passi con AriA", il giro guidato dell'admin: un'intro e poi i passi che spettano all'utente. La prima
-//  volta è obbligatoria (niente X, "Indietro" sì), si salva il passo corrente per riprendere dopo una chiusura
+//  volta parte da sola e non ha la X, ma si può saltare ("Skip tour": è fatto), "Indietro" sì; si salva il passo corrente per riprendere dopo una chiusura
 //  dell'app e "fatto" si scrive solo alla fine. Il replay parte dall'intro, si può chiudere e non cambia lo stato.
 //  Sa quali passi servono, quando partire, dove si è, dove stanno gli elementi da indicare e quando farsi da parte
 //  (un foglio aperto dalla sezione).
@@ -72,6 +72,9 @@ final class AriaSetupTourViewModel {
 
     /// Solo il replay si chiude con la X (e l'intro con "Chiudi"): la prima volta è obbligatoria.
     var isClosable: Bool { isReplay }
+
+    /// La prima volta si può saltare ("Skip tour"); il replay si chiude con la X.
+    var canSkip: Bool { isActive && !isReplay }
 
     /// "Indietro" c'è da ogni passo (dal primo torna all'intro), non all'intro.
     var canGoBack: Bool { current != nil }
@@ -167,6 +170,13 @@ final class AriaSetupTourViewModel {
     func close() {
         guard isReplay, isActive else { return }
         end()
+    }
+
+    /// "Skip tour" della prima volta, dall'intro o da un passo: il giro è fatto (non riparte, si rifà dal profilo)
+    /// e si torna alla chat, come alla fine.
+    func skip() {
+        guard canSkip else { return }
+        finish()
     }
 
     /// Ferma il giro senza darlo per fatto: la prima esecuzione riprenderà dal passo salvato.

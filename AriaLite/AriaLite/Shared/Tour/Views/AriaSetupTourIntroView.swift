@@ -6,7 +6,7 @@
 //
 //  L'intro di "Primi passi con AriA": una scheda modale al centro con l'orb di Aria (fermo, un solo fotogramma:
 //  lo shader acceso costerebbe CPU), titolo, testo, le sezioni come chip e un solo pulsante, "Let's start". Niente
-//  contatore. Nel replay in alto a destra c'è "Close". Il velo dietro assorbe ogni tocco.
+//  contatore. In alto a destra c'è "Skip tour" la prima volta e "Close" nel replay. Il velo dietro assorbe ogni tocco.
 //
 
 import SwiftUI
@@ -50,6 +50,14 @@ struct AriaSetupTourIntroView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.liteAccent)
                         .accessibilityIdentifier("setupTour.close")
+                }
+            } else if tour.canSkip {
+                HStack {
+                    Spacer(minLength: 0)
+                    Button("Skip tour") { tour.skip() }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("setupTour.skip")
                 }
             }
             AriaOrb(isAnimating: false)

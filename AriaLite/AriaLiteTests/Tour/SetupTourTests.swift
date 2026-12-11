@@ -379,6 +379,55 @@ struct SetupTourViewModelTests {
         #expect(progress.savedStep(account: account) == "extraction")
     }
 
+    // MARK: Salta
+
+    @Test func skippingFromTheIntroMarksDoneAndGoesToTheChat() {
+        let defaults = freshDefaults()
+        let model = makeModel(defaults)
+        configure(model)
+        model.startIfNeeded()
+        #expect(model.canSkip)
+        model.skip()
+        #expect(!model.isActive)
+        #expect(model.finishCount == 1)
+        #expect(AriaSetupTourProgress(defaults: defaults).isDone(account: account))
+        // Non riparte da solo.
+        let relaunched = makeModel(defaults)
+        configure(relaunched)
+        relaunched.startIfNeeded()
+        #expect(!relaunched.isActive)
+    }
+
+    @Test func skippingFromAStepClearsTheSavedStep() {
+        let defaults = freshDefaults()
+        let model = startedOnFirstStep(defaults)
+        model.next()
+        model.skip()
+        #expect(!model.isActive)
+        let progress = AriaSetupTourProgress(defaults: defaults)
+        #expect(progress.isDone(account: account))
+        #expect(progress.savedStep(account: account) == nil)
+    }
+
+    /// Il replay non si salta: si chiude con la X, e non cambia lo stato.
+    @Test func theReplayCannotBeSkipped() {
+        let defaults = freshDefaults()
+        let model = makeModel(defaults)
+        configure(model)
+        model.replay()
+        #expect(!model.canSkip)
+        model.skip()
+        #expect(model.isOnIntro)
+        #expect(model.finishCount == 0)
+        #expect(!AriaSetupTourProgress(defaults: defaults).isDone(account: account))
+    }
+
+    @Test func nothingToSkipWhenTheTourIsNotActive() {
+        let model = makeModel()
+        configure(model)
+        #expect(!model.canSkip)
+    }
+
     // MARK: Replay
 
     @Test func replayStartsFromTheIntroEvenWhenDoneAndDoesNotResume() {

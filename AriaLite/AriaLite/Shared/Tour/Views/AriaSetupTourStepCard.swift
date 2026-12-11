@@ -7,7 +7,7 @@
 //  La scheda di un passo: in testa l'anello di avanzamento con il simbolo, accanto contatore ("2 of 8", intro esclusa)
 //  e titolo; poi testo, chip, "Back" (tondo, con la freccia) e "Next · <prossima schermata>" che prende il resto
 //  della riga (all'ultimo "Go to the chat"). Se il nome della schermata non sta in una riga va sotto "Next", in
-//  piccolo, invece di spezzarsi. La X piccola c'è solo nel replay. È modale per VoiceOver, che legge
+//  piccolo, invece di spezzarsi. La X piccola c'è solo nel replay; la prima volta sotto i pulsanti c'è "Skip tour". È modale per VoiceOver, che legge
 //  "contatore · titolo. testo". Scorre se il testo è molto grande.
 //
 
@@ -41,6 +41,7 @@ struct AriaSetupTourStepCard: View {
             message
             if !step.chips.isEmpty { AriaSetupTourChips(titles: step.chips) }
             buttons.padding(.top, 2)
+            if tour.canSkip { skipButton }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
@@ -134,6 +135,17 @@ struct AriaSetupTourStepCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Back"))
         .accessibilityIdentifier("setupTour.back")
+    }
+
+    /// "Skip tour" della prima volta, in piccolo sotto i pulsanti: il giro è fatto e si va alla chat.
+    private var skipButton: some View {
+        Button("Skip tour") { tour.skip() }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("setupTour.skip")
     }
 
     private var nextButton: some View {

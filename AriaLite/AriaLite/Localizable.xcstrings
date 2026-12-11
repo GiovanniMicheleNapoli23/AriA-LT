@@ -32435,6 +32435,16 @@
         }
       }
     },
+    "Skip tour" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta tour"
+          }
+        }
+      }
+    },
     "Skipped" : {
       "localizations" : {
         "it" : {
