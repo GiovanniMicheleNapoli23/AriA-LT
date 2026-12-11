@@ -18,6 +18,9 @@ struct AdminMarketplaceGlyph: View {
 
     private var resolvedSide: CGFloat { side ?? scaledSide }
 
+    /// Il simbolo SF di un nome Lucide del catalogo; nil se non è mappato.
+    static func systemImage(lucide name: String) -> String? { symbols[name] }
+
     /// Nomi Lucide del catalogo → simboli SF che esistono da iOS 17.
     private static let symbols: [String: String] = [
         "Workflow": "point.3.connected.trianglepath.dotted", "Building2": "building.2",

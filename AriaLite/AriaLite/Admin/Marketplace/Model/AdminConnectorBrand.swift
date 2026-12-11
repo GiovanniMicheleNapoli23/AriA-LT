@@ -16,6 +16,8 @@ nonisolated struct AdminConnectorBrand: Sendable, Hashable {
     let imageName: String?
     /// Il colore del marchio, "#RRGGBB", nil se non c'è.
     let hex: String?
+    /// Il nome Lucide dell'icona della card nel catalogo: senza logo la web disegna quella, nel colore del marchio.
+    var lucideIcon: String? = nil
 
     /// Un marchio per ogni connettore del catalogo, letto una volta sola. Logo e colore non si traducono: si legge
     /// solo quel che serve dal JSON del bundle (non il catalogo intero, che si decodifica con le traduzioni nel
@@ -27,7 +29,8 @@ nonisolated struct AdminConnectorBrand: Sendable, Hashable {
         var result: [String: AdminConnectorBrand] = [:]
         for entry in payload.items where entry.kind == AdminMarketplaceKind.connector.rawValue {
             guard let provider = entry.sourceId else { continue }
-            result[provider] = AdminConnectorBrand(imageName: entry.connector?.brandImage, hex: entry.connector?.brandHex)
+            result[provider] = AdminConnectorBrand(imageName: entry.connector?.brandImage, hex: entry.connector?.brandHex,
+                                                   lucideIcon: entry.icon)
         }
         return result
     }()
@@ -53,6 +56,7 @@ nonisolated struct AdminConnectorBrand: Sendable, Hashable {
     nonisolated private struct Entry: Decodable {
         let kind: String?
         let sourceId: String?
+        let icon: String?
         let connector: Brand?
 
         nonisolated struct Brand: Decodable {
@@ -60,12 +64,13 @@ nonisolated struct AdminConnectorBrand: Sendable, Hashable {
             let brandHex: String?
         }
 
-        private nonisolated enum CodingKeys: String, CodingKey { case kind, sourceId, connector }
+        private nonisolated enum CodingKeys: String, CodingKey { case kind, sourceId, icon, connector }
 
         init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             kind = try? c.decodeIfPresent(String.self, forKey: .kind)
             sourceId = try? c.decodeIfPresent(String.self, forKey: .sourceId)
+            icon = try? c.decodeIfPresent(String.self, forKey: .icon)
             connector = try? c.decodeIfPresent(Brand.self, forKey: .connector)
         }
     }

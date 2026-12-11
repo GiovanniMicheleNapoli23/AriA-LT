@@ -4,7 +4,8 @@
 //
 //  Created by Giovanni Michele on 22/10/26.
 //
-//  L'icona di un connettore: il logo del marchio se c'è, altrimenti un simbolo per i sistemi noti o l'iniziale.
+//  L'icona di un connettore: il logo del marchio se c'è, altrimenti il simbolo della sua card nel catalogo (come la
+//  web e il Marketplace), un simbolo per i sistemi noti o l'iniziale.
 //  Il quadrato cresce col Dynamic Type come il testo accanto.
 //
 
@@ -55,7 +56,7 @@ struct AdminConnectorIcon: View {
                     .scaledToFit()
                     .padding(resolvedSide * 0.22)
                     .foregroundStyle(tint)
-            } else if let systemImage {
+            } else if let systemImage = brand.lucideIcon.flatMap(AdminMarketplaceGlyph.systemImage(lucide:)) ?? systemImage {
                 Image(systemName: systemImage)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(tint)
