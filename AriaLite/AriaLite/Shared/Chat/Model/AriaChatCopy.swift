@@ -15,6 +15,11 @@ enum AriaChatCopy {
 
     // MARK: Etichette dei tool (agent.toolLabels)
 
+    /// Il titolo di una chiamata: quello della web per i tool dei connettori, altrimenti l'etichetta dell'app.
+    static func toolTitle(_ name: String, args: [String: AriaJSON]?) -> String {
+        AriaConnectorToolTitles.shared.title(name: name, args: args) ?? toolLabel(name)
+    }
+
     static func toolLabel(_ name: String) -> String {
         switch name {
         case "kpi_overview": String(localized: "Site overview")

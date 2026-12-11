@@ -26,7 +26,7 @@ struct AriaMessageActivityStrip: View {
                     case .rejected: Image(systemName: "nosign").foregroundStyle(.red)
                     case .unknown: Image(systemName: "gearshape").foregroundStyle(.secondary)
                     }
-                    Text(AriaChatCopy.toolLabel(call.name))
+                    Text(AriaChatCopy.toolTitle(call.name, args: call.args))
                         .foregroundStyle(.secondary)
                     if let error = call.error, call.status == .error {
                         Text(error).foregroundStyle(.red).lineLimit(1)
