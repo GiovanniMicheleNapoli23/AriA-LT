@@ -48,8 +48,9 @@ struct AdminUsageAlertTests {
     // MARK: 2. Prova
 
     @Test func theTrialWhenCappedWarnsAndOffersToChooseAPlanToAnOwner() throws {
+        // Una prova che al limite passa al modello più leggero (`at_spend_cap: degrade`).
         let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "capped"]) { _, new in new })
-        let alert = try #require(try Fx.adminAlert(board))
+        let alert = try #require(try Fx.adminAlert(board, config: Fx.adminConfig(replacing: ["overage": ["price_per_credit": "0.16", "at_spend_cap": "degrade"]])))
 
         #expect(alert.tone == .warning)
         #expect(alert.title == "Trial credits used: replies use a lighter model")
@@ -57,13 +58,34 @@ struct AdminUsageAlertTests {
         let action = try #require(alert.actions.first)
         #expect(alert.actions.count == 1)
         #expect(action.label == "Choose a plan")
-        guard case .plan(let url) = action.kind else { Issue.record("expected a mail action"); return }
-        #expect(url.absoluteString == "mailto:sales@example.test?subject=Choose%20a%20plan")
+        guard case .plan(let url) = action.kind else { Issue.record("expected a plan action"); return }
+        #expect(url == AdminUsagePlanChoice.url, "apre il selettore dell'app, non una mail")
+    }
+
+    @Test func aTrialThatStopsAtItsLimitSaysTheDailyStopNotALighterModel() throws {
+        // `at_spend_cap: stop` (la config di base) e `capped`: lo stop giornaliero, con l'ora UTC del saldo.
+        let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "capped"]) { _, new in new })
+        let allowance = try Fx.adminAllowance(top: ["today": ["credits": "25", "resets_at": "2026-11-19T00:00:00Z"]])
+        let alert = try #require(try Fx.adminAlert(board, allowance: allowance))
+
+        #expect(alert.tone == .warning)
+        #expect(alert.title == "Today's credits are used up")
+        #expect(alert.body == "Today's credits start again at 00:00 UTC on November 19.")
+        #expect(alert.actions.first?.label == "Choose a plan")
+    }
+
+    @Test func aTrialThatLocksAtItsEndShowsTheCountdown() throws {
+        var top = Fx.trialTop
+        top["trial"] = ["starts_on": "2026-11-10", "ends_on": "2026-11-24", "days_left": 6, "locks_at_end": true]
+        top["state"] = "ok"
+        let alert = try #require(try Fx.adminAlert(Fx.adminDashboard(top: top)))
+
+        #expect(alert.title == "Your trial ends on Nov 24; then choose a plan to keep using AriA")
     }
 
     @Test func theTrialWhenCappedForAMemberSaysAnOwnerCanChooseAPlan() throws {
         let board = try Fx.memberDashboard(top: Fx.trialTop.merging(["state": "capped"]) { _, new in new })
-        let alert = try #require(try Fx.adminAlert(board, config: Fx.memberAdminConfig()))
+        let alert = try #require(try Fx.adminAlert(board, config: Fx.memberAdminConfig(replacing: ["overage": ["at_spend_cap": "degrade"]])))
 
         #expect(alert.title == "Replies use a lighter model until Nov 24")
         #expect(alert.body == "Your company has used the free trial's included credits. An owner can choose a plan.")
@@ -74,22 +96,29 @@ struct AdminUsageAlertTests {
         let noticed = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "notice"]) { _, new in new })
         let within = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "notice", "projection": Fx.withinProjection]) { _, new in new })
 
-        let warning = try #require(try Fx.adminAlert(noticed))
+        let warning = try #require(try Fx.adminAlert(noticed, config: Fx.adminConfig(replacing: ["overage": ["price_per_credit": "0.16", "at_spend_cap": "degrade"]])))
         #expect(warning.tone == .warning)
         #expect(warning.title == "73% of the free trial's credits used")
         #expect(warning.body == "At this pace the included credits run out before the trial ends on Nov 24. After that, AriA answers with a lighter model; nothing is billed.")
+        // Un piano che si ferma al limite non promette un modello più leggero.
+        #expect(try Fx.adminAlert(noticed)?.body == "At this pace the included credits run out before the trial ends on Nov 24.")
         // Sotto gli inclusi resta la riga della prova.
         let info = try #require(try Fx.adminAlert(within))
         #expect(info.tone == .info)
         #expect(info.title == "Free trial · 6 days left")
     }
 
-    @Test func theTrialLineSaysTheDailyCreditsAndAZeroLimit() throws {
-        let alert = try #require(try Fx.adminAlert(Fx.adminDashboard(top: Fx.trialTop.merging(["state": "ok"]) { _, new in new })))
+    @Test func theTrialLineSaysOnlyWhatTheServerSays() throws {
+        // Nessuna cifra della prova scritta dall'app: né "un utente" né un limite di €0.
+        let board = try Fx.adminDashboard(period: ["extra_credits_billable": false], top: Fx.trialTop.merging(["state": "ok"]) { _, new in new })
+        let stops = try #require(try Fx.adminAlert(board))
 
-        #expect(alert.tone == .info)
-        #expect(alert.title == "Free trial · 6 days left")
-        #expect(alert.body == "Your trial includes 25 credits a day for your one user. The spending limit is €0, so extra credits are never billed: past the included credits, AriA answers with a lighter model.")
+        #expect(stops.tone == .info)
+        #expect(stops.title == "Free trial · 6 days left")
+        #expect(stops.body == "Your trial includes 25 credits a day.", "un piano che si ferma al limite non promette un modello più leggero")
+
+        let degrades = try #require(try Fx.adminAlert(board, config: Fx.adminConfig(replacing: ["overage": ["price_per_credit": "0.16", "at_spend_cap": "degrade"]])))
+        #expect(degrades.body == "Your trial includes 25 credits a day. Extra credits are never billed: past the included credits, AriA answers with a lighter model.")
     }
 
     @Test func theTrialTitleHasASingularAndDropsAMissingDayCount() throws {
@@ -114,18 +143,36 @@ struct AdminUsageAlertTests {
 
     @Test func theTrialComesBeforeTheSpendingLimit() throws {
         let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "capped"]) { _, new in new })
-        let alert = try #require(try Fx.adminAlert(board, allowance: Fx.adminAllowance(spendCap: Fx.cap("reached"))))
+        let alert = try #require(try Fx.adminAlert(board, config: Fx.adminConfig(replacing: ["overage": ["price_per_credit": "0.16", "at_spend_cap": "degrade"]]), allowance: Fx.adminAllowance(spendCap: Fx.cap("reached"))))
 
         #expect(alert.title == "Trial credits used: replies use a lighter model")
     }
 
-    @Test func noPlanChooseActionWithoutASalesAddress() throws {
+    @Test func chooseAPlanIsOnlyForWhoCanChoose() throws {
+        // Un admin può essere "titolare" per la config senza poter scegliere il piano: niente bottone che finisce in un 403.
+        let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "ok"]) { _, new in new })
+        let facts = try #require(AdminUsageFacts(dashboard: board, config: Fx.adminConfig(), allowance: nil,
+                                                 locale: Fx.english, canChoosePlan: false))
+
+        #expect(AdminUsageAlertBuilder.build(facts)?.actions.isEmpty == true)
+        #expect(AdminUsageAlertBuilder.choosePlan(facts) == nil)
+    }
+
+    @Test func aTrialOnAPoolPlanHasNoDailyStop() throws {
+        let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "capped"]) { _, new in new })
+        let pool = try Fx.adminAllowance(top: ["mode": "pool", "state": "capped"])
+
+        #expect(try Fx.adminFacts(dashboard: board, allowance: pool).trialStop == nil)
+    }
+
+    @Test func choosingAPlanNeedsNoSalesAddress() throws {
         let board = try Fx.adminDashboard(top: Fx.trialTop.merging(["state": "ok"]) { _, new in new })
         var ui: [String: Any] = ["sales_contact_email": ""]
         ui["projection_window_days"] = 7
         let alert = try #require(try Fx.adminAlert(board, config: Fx.adminConfig(replacing: ["ui": ui])))
 
-        #expect(alert.actions.isEmpty)
+        // Il selettore è dell'app: non serve un indirizzo delle vendite.
+        #expect(alert.actions.map(\.label) == ["Choose a plan"])
     }
 
     // MARK: 3. Tetto raggiunto su un piano che si ferma
@@ -196,7 +243,7 @@ struct AdminUsageAlertTests {
         let board = try Fx.adminDashboard(top: ["state": "capped", "tier_source": "unassigned_fallback"])
         let alert = try #require(try Fx.adminAlert(board, allowance: Fx.adminAllowance(spendCap: Fx.cap("reached"))))
 
-        #expect(alert.title == "No plan is assigned yet; your company runs on Basic.")
+        #expect(alert.title == "No plan is assigned yet; your company runs on Professional.")
         #expect(alert.actions.isEmpty)
     }
 

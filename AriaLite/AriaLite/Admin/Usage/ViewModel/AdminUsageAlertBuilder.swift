@@ -15,7 +15,6 @@ nonisolated enum AdminUsageAlertBuilder {
     /// L'avviso del ciclo, o `nil` quando non ce n'è nessuno (ciclo "ok" o "pacing", il contatore di oggi per un membro).
     static func build(_ f: AdminUsageFacts) -> AdminUsageAlert? {
         if f.closed { return closed(f) }
-        if f.free { return free(f) }
         if f.trial != nil { return trial(f) }
         if let cap = capAlert(f) { return cap }
         if f.dayMode { return day(f) }
@@ -42,7 +41,10 @@ nonisolated enum AdminUsageAlertBuilder {
         let date = f.trialEnd
         let state = f.dashboard.state
         let head: AdminUsageAlert
-        if state == .capped {
+        if let stop = f.trialStop {
+            // La prova si ferma al limite: è lo stop giornaliero, non un modello più leggero.
+            head = AdminUsageAlert(tone: .warning, title: stop.title, body: stop.restart)
+        } else if state == .capped {
             if f.owner {
                 let included = f.credits(f.included)
                 head = AdminUsageAlert(
@@ -61,14 +63,25 @@ nonisolated enum AdminUsageAlertBuilder {
             head = AdminUsageAlert(
                 tone: .warning,
                 title: f.elide(String(localized: "\(pct)% of the free trial's credits used")),
-                body: String(localized: "At this pace the included credits run out before the trial ends on \(date). After that, AriA answers with a lighter model; nothing is billed."))
+                // Cosa succede dopo lo dice il piano: il modello più leggero solo se non si ferma al limite.
+                body: [String(localized: "At this pace the included credits run out before the trial ends on \(date)."),
+                       f.stop ? nil : String(localized: "After that, AriA answers with a lighter model; nothing is billed.")]
+                    .compactMap { $0 }.joined(separator: " "))
         } else {
             var body: String?
             if let daily = f.daily.map(f.credits) {
-                let zero = f.money(0)
-                body = String(localized: "Your trial includes \(daily) credits a day for your one user. The spending limit is \(zero), so extra credits are never billed: past the included credits, AriA answers with a lighter model.")
+                body = String(localized: "Your trial includes \(daily) credits a day.")
+                // Solo se lo dice il server: gli extra non si addebitano e il piano non si ferma al limite.
+                if !f.extraBillable, !f.stop {
+                    body = [body, String(localized: "Extra credits are never billed: past the included credits, AriA answers with a lighter model.")]
+                        .compactMap { $0 }.joined(separator: " ")
+                }
             }
-            head = AdminUsageAlert(tone: .info, title: trialTitle(f), body: body)
+            // Il conto alla rovescia, solo se la prova alla fine blocca l'azienda (`trial.locks_at_end`).
+            let title = f.trial?.locksAtEnd == true
+                ? String(localized: "Your trial ends on \(date); then choose a plan to keep using AriA")
+                : trialTitle(f)
+            head = AdminUsageAlert(tone: .info, title: title, body: body)
         }
         var result = head
         result.actions = [choosePlan(f)].compactMap { $0 }
@@ -93,11 +106,12 @@ nonisolated enum AdminUsageAlertBuilder {
         return mail(label: String(localized: "Upgrade to \(plan)"), subject: String(localized: "AriA plan request: \(plan)"), email: email)
     }
 
-    /// "Choose a plan" (prova): solo un titolare, e c'è un indirizzo. L'oggetto della mail è l'etichetta.
+    /// "Choose a plan" (prova): solo chi può scegliere il piano. Apre il selettore dell'app (AdminUsagePlanChoice),
+    /// non una mail.
     static func choosePlan(_ f: AdminUsageFacts) -> AdminUsageAlertAction? {
-        guard f.owner, let email = f.email else { return nil }
-        let label = String(localized: "Choose a plan")
-        return mail(label: label, subject: label, email: email)
+        guard f.canChoosePlan else { return nil }
+        let choice = AdminUsagePlanChoice.action
+        return AdminUsageAlertAction(kind: .plan(choice.url), label: choice.label)
     }
 
     /// "Set a spending limit" senza tetto, "Change limit" con uno; niente finché il saldo non è letto.

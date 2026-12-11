@@ -47,6 +47,18 @@ nonisolated enum AriaUsageDay {
         date(isoDay).map { long($0, locale: locale) }
     }
 
+    /// "00:00": l'ora UTC di un istante, sempre su 24 ore e mai nel fuso del telefono (chi la scrive aggiunge "UTC").
+    static func utcTime(_ date: Date) -> String {
+        let formatter = formatters.formatter(variant: "utcTime", locale: posix) {
+            let formatter = makeFormatter(locale: posix)
+            formatter.dateFormat = "HH:mm"
+            return formatter
+        }
+        return formatter.string(from: date)
+    }
+
+    private static let posix = Locale(identifier: "en_US_POSIX")
+
     /// Il giorno della settimana abbreviato ("Wed"), per l'asse del grafico dei 7 giorni.
     static func weekday(_ isoDay: String, locale: Locale = .autoupdatingCurrent) -> String? {
         guard let date = date(isoDay) else { return nil }

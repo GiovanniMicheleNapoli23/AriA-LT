@@ -24,8 +24,7 @@ nonisolated enum AdminUsageMetersBuilder {
     static func state(_ f: AdminUsageFacts?, allowance: AriaAllowance?, phase: AdminUsagePhase,
                       locale: Locale = .autoupdatingCurrent) -> AdminUsageMetersState {
         // Un ciclo chiuso e un pool non hanno contatori.
-        // Il Free conta su 24 ore mobili: Today e This week (giorni UTC) non ci sono.
-        guard let f, !f.closed, !f.pool, !f.free else { return .hidden }
+        guard let f, !f.closed, !f.pool else { return .hidden }
         if let allowance {
             guard let ready = card(allowance, locale: locale) else { return .hidden }
             return .ready(ready)

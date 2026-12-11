@@ -27,7 +27,7 @@ nonisolated struct AdminUsageSpendCapCard: Sendable, Equatable {
         case inForce(InForce)
     }
 
-    /// La prova gratuita: €0, bloccato, solo "Choose a plan". Nessun campo e nessun bottone di salvataggio.
+    /// La prova gratuita: il limite del server, bloccato, solo "Choose a plan". Nessun campo e nessun bottone di salvataggio.
     nonisolated struct Trial: Sendable, Equatable {
         var amount: String
         /// "Free trial".
@@ -36,7 +36,7 @@ nonisolated struct AdminUsageSpendCapCard: Sendable, Equatable {
         var since: String?
         /// `trialBody`, oppure `trialReachedBody` quando il saldo è `capped`.
         var body: String
-        /// Solo un titolare con un indirizzo delle vendite.
+        /// Solo un titolare: apre il selettore dell'app.
         var choosePlan: AdminUsageMailAction?
     }
 

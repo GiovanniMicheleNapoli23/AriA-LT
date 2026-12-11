@@ -25,7 +25,7 @@ nonisolated struct AdminDocumentUploadJob: Codable, Sendable, Identifiable, Hash
     let createdAt: Date
     /// Il motivo dell'ultimo fallimento: il job resta in lista per riprovare o toglierlo.
     var failure: String?
-    /// Il codice del rifiuto del server (`demo_storage_full`…), se c'è: i job salvati prima non l'hanno (resta `nil`).
+    /// Il codice del rifiuto del server (`storage_full`), se c'è: i job salvati prima non l'hanno (resta `nil`).
     var failureCode: String?
     /// Tentativi fatti con un token nuovo dopo un 401.
     var authRetries = 0
@@ -46,12 +46,12 @@ nonisolated struct AdminDocumentUploadJob: Codable, Sendable, Identifiable, Hash
 
     var isFailed: Bool { failure != nil }
 
-    /// Fallito perché lo spazio della demo gratuita è pieno: la riga offre [Choose a plan] e non si insiste col lotto.
-    var isStorageFull: Bool { failureCode == AriaFreeTierRefusal.Code.storageFull.rawValue }
+    /// Fallito perché lo spazio del piano è pieno (402 `storage_full`): non si insiste col resto del lotto.
+    var isStorageFull: Bool { failureCode == AriaStorageFull.code }
 
-    /// Il codice di un rifiuto del Free plan, per `failureCode`; `nil` per ogni altro errore.
+    /// Il codice da tenere in `failureCode`: solo lo spazio pieno; `nil` per ogni altro errore.
     static func failureCode(for error: any Error) -> String? {
-        guard case .freeTier(let refusal)? = error as? AriaError else { return nil }
-        return refusal.code.rawValue
+        guard case .storageFull? = error as? AriaError else { return nil }
+        return AriaStorageFull.code
     }
 }

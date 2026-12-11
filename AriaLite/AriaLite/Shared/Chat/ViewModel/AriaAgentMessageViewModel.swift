@@ -107,7 +107,7 @@ final class AriaAgentMessageViewModel {
     /// "You asked for High, but it isn't available on your plan…": solo se il livello è stato abbassato.
     func degradedNotice(_ message: AriaAgentMessage) -> String? {
         guard message.finished, let effort = message.turnUsage?.effort else { return nil }
-        return AriaEffortNotice.degradedSentence(effort, isFreeTier: chat.usageConfig?.isFreeTier == true)
+        return AriaEffortNotice.degradedSentence(effort)
     }
 
     /// Le card mandano domande, comandi rapidi e link.

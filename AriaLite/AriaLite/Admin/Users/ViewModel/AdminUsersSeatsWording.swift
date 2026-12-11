@@ -82,7 +82,7 @@ nonisolated struct AdminUsersSeatsWording: Equatable, Sendable {
         }
         chips = Self.makeChips(info, model)
         fraction = model.fraction
-        noPlan = model.fallback ? String(localized: "No plan is assigned yet; your company runs on Basic.") : nil
+        noPlan = model.fallback ? AriaPlanName.noPlanAssigned(runningOn: info.planKey) : nil
 
         if model.layout == .perUser, let billed = money(info.billedAmount), let price = money(info.perUserPrice) {
             billing = Billing(label: String(localized: "Billed each month"), amount: billed,
@@ -148,18 +148,10 @@ nonisolated struct AdminUsersSeatsWording: Equatable, Sendable {
 
     // MARK: - Piano e soldi
 
-    /// I nomi pubblici dei piani (`auth.login.plans.tiers` della web); una chiave sconosciuta si legge ripulita.
+    /// Il nome del piano (AriaPlanName, l'unica tabella dei nomi): una chiave che l'app non conosce si mostra com'è.
     static func planName(_ key: String?) -> String {
         guard let key, !key.isEmpty else { return String(localized: "Your plan") }
-        switch key {
-        case "basic": return "Basic"
-        case "basic_plus": return "Basic Plus"
-        case "professional": return "Professional"
-        case "enterprise": return "Enterprise"
-        case "enterprise_ar_plus": return "Enterprise AR+"
-        case "free_demo": return "Free Demo"
-        default: return key.replacingOccurrences(of: "_", with: " ").capitalized
-        }
+        return AriaPlanName.of(key)
     }
 
     /// Un importo decimale del server ("1200") in valuta; `nil` se manca l'importo o la valuta (mai 0).

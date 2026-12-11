@@ -44,6 +44,16 @@ struct AdminUsageView: View {
                 .task(id: viewModel.loadKey) { await viewModel.loadIfNeeded() }
             }
             .liteBackground()
+            // [Choose a plan] dell'avviso, della scheda del limite e dell'archivio è un link interno: apre il
+            // selettore dell'app. Ogni altro link (la mail alle vendite) va al sistema.
+            .environment(\.openURL, OpenURLAction { url in
+                guard url == AdminUsagePlanChoice.url else { return .systemAction }
+                viewModel.choosePlan()
+                return .handled
+            })
+            .sheet(isPresented: Bindable(viewModel).showsPlanPicker) {
+                AriaPlanPickerView(backend: viewModel.backend)
+            }
             .navigationTitle("LLM Usage")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { AriaSidebarButton() }

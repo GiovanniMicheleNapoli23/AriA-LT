@@ -64,7 +64,8 @@ struct AriaWorkOrdersView: View {
     /// dell'operatore (`gone`) o la rete manca, resta la lista.
     private func openRequested() async {
         guard let id = store.openRequest else { return }
-        store.openRequest = nil
+        // Si azzera a lettura finita: azzerarlo prima cambia l'id del task, e SwiftUI annulla la lettura in corso.
+        defer { if store.openRequest == id { store.openRequest = nil } }
         guard path.last?.id != id else { return }
         guard case .found(let order)? = await store.detail(of: id) else { return }
         path = [order]

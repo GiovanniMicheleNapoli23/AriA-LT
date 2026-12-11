@@ -14,8 +14,7 @@ nonisolated enum AdminUsageHeadingBuilder {
     static func build(_ f: AdminUsageFacts) -> AdminUsageHeading {
         // La prova si chiama col suo nome, mai "Free Demo plan"; solo sul ciclo corrente.
         let key = f.dashboard.tier ?? f.config.plan?.tier ?? ""
-        let plan = f.free ? AriaUsageConfig.freeTierName
-            : f.trial != nil ? AdminUsageWords.planName("free_demo") : AdminUsageWords.planName(key)
+        let plan = f.trial != nil ? AriaPlanName.trial : AdminUsageWords.planName(key)
         let month = f.monthName
         let cycle = String(localized: "\(month) cycle")
         let title = plan.isEmpty ? cycle : String(localized: "usage.heading.title", defaultValue: "\(plan) · \(cycle)")
@@ -29,16 +28,13 @@ nonisolated enum AdminUsageHeadingBuilder {
         var parts = [String(localized: "\(start) – \(end)")]
         if f.closed {
             parts.append(String(localized: "Closed (UTC)"))
-        } else if f.free {
-            // Il Free non si azzera a mezzanotte UTC: i crediti tornano nelle 24 ore mobili.
-            parts.append(AriaAllowanceSummary.Figures.rollingLine)
         } else if f.dayMode {
             parts.append(String(localized: "Daily credits reset at 00:00 UTC"))
         } else {
             let reset = f.reset
             parts.append(String(localized: "Resets \(reset), 00:00 UTC"))
         }
-        if !f.free, let left = daysLeft(f) {
+        if let left = daysLeft(f) {
             let count = f.whole(left)
             parts.append(left == 0
                 ? String(localized: "Last day")

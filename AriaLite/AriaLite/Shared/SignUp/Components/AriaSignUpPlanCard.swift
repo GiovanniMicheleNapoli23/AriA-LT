@@ -29,7 +29,10 @@ struct AriaSignUpPlanCard: View {
                 AriaSignUpTrustNote(prefix: offer.legalPrefix, link: offer.legalLink, url: offer.termsURL)
             }
 
-            AriaSignUpOtherPlans(title: offer.otherPlansTitle, rows: offer.otherPlans)
+            // Solo coi piani del listino: senza un listino pubblicato non c'è niente da elencare.
+            if !offer.otherPlans.isEmpty {
+                AriaSignUpOtherPlans(title: offer.otherPlansTitle, rows: offer.otherPlans)
+            }
         }
         .task { await model.loadPriceList() }
     }

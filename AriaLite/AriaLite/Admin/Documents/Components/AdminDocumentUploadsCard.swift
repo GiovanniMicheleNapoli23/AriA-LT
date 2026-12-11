@@ -24,7 +24,6 @@ struct AdminDocumentUploadsCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(center.jobs) { job in
                     AdminDocumentUploadJobRow(job: job, progress: center.progress(of: job),
-                                              failure: center.failureText(for: job),
                                               offersPlanChoice: center.offersPlanChoice(for: job),
                                               onChoosePlan: { center.showsPlanPicker = true },
                                               onRetry: { Task { await center.retry(job) } },

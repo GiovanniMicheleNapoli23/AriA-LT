@@ -30,11 +30,12 @@ enum AdminAgentStudioFailure {
         }
     }
 
-    /// Il ruolo non ha più l'accesso (403, `permission_denied`, `operation_forbidden`, sessione chiusa): ripetere
-    /// la richiesta darebbe lo stesso rifiuto.
+    /// Il ruolo non ha più l'accesso (403, `permission_denied`, `operation_forbidden`, sessione chiusa), o l'azienda
+    /// è bloccata per la fine della prova (`trial_ended`): ripetere la richiesta darebbe lo stesso rifiuto, e uno
+    /// stream non si riapre.
     static func isAccessLoss(_ error: any Error) -> Bool {
         switch error as? AriaError {
-        case .signedOut?, .notOnPhone?, .permissionDenied?, .http(403, _)?: true
+        case .signedOut?, .notOnPhone?, .permissionDenied?, .http(403, _)?, .trialEnded?: true
         default: false
         }
     }

@@ -63,13 +63,19 @@ nonisolated enum AriaError: LocalizedError, Sendable {
     case sessionEnded
     /// 422 con `detail.field` e `detail.valid` (closeout): il valore scelto non esiste, ecco quelli accettati.
     case invalidChoice(field: String, valid: [String], message: String)
-    /// 402 `spend_cap_reached` di POST /v1/responses: il tetto di spesa dell'azienda è raggiunto (`overage.at_spend_cap`
-    /// "stop"). Risponde prima dello stream; non si riprova. Il testo è quello del server, per i log.
-    case spendCapReached(String)
-    /// Un rifiuto del Free plan con un codice noto (`detail.code`): demo finita (402 `demo_ended`), crediti delle
-    /// 24 ore finiti (402 `demo_daily_limit`), spazio pieno (402 `demo_storage_full`) o un rifiuto della scelta del
-    /// piano. Vedi AriaFreeTierRefusal; lo stato della demo si rilegge da GET /v1/me (AriaBackend).
-    case freeTier(AriaFreeTierRefusal)
+    /// 402 con `error.type` `spend_cap_reached`: il tetto di spesa dell'azienda è raggiunto (`overage.at_spend_cap`
+    /// "stop") e le nuove azioni IA sono rifiutate fino a `resetsAt`; su una prova che conta a giorni è lo stop
+    /// giornaliero. Risponde prima dello stream; non si riprova. Vedi AriaSpendCapStop: le parole si scrivono dal
+    /// codice e dai dettagli (AriaSpendCapWords), mai dal testo del server.
+    case spendCapReached(AriaSpendCapStop)
+    /// 402 con `detail.code` `trial_ended`: la prova dell'azienda è finita e l'azienda è bloccata, per tutti. L'app
+    /// mostra la schermata del blocco al posto di tutto (AriaBackend.noteTrialEnded); non si riprova e non si esce.
+    case trialEnded(AriaTrialEnded)
+    /// 402 con `detail.code` `storage_full`: un caricamento oltre lo spazio di un piano che li ferma. Niente è stato
+    /// salvato; il lotto si ferma (gli altri file avrebbero la stessa risposta). Vedi AriaStorageFull.
+    case storageFull(AriaStorageFull)
+    /// 422 con `detail.code` `plan_not_on_sale`: il piano scelto non è (più) in vendita; il listino si rilegge.
+    case planNotOnSale
     case decoding(String)
     case stream(String)
 
@@ -112,9 +118,10 @@ nonisolated enum AriaError: LocalizedError, Sendable {
         case .usageRefused(let refusal): refusal.message
         case .sessionEnded: String(localized: "Your session for this workspace was ended. Sign in again.")
         case .invalidChoice(_, _, let message): message
-        case .spendCapReached:
-            String(localized: "Your company's spending limit is reached. An owner or admin can raise it.")
-        case .freeTier(let refusal): refusal.localized
+        case .spendCapReached(let stop): AriaSpendCapWords.make(stop: stop).sentence
+        case .trialEnded: String(localized: "Your trial has ended")
+        case .storageFull: AriaStorageFull.sentence
+        case .planNotOnSale: String(localized: "That plan is not on sale any more. Pick another one.")
         case .decoding(let message): String(localized: "Invalid server response: \(message)")
         case .stream(let message): message
         }

@@ -11,18 +11,8 @@
 import Foundation
 
 nonisolated enum AdminUsageWords {
-    /// Il nome di un piano. Una chiave sconosciuta si mostra com'è.
-    static func planName(_ key: String) -> String {
-        switch key {
-        case AriaUsageConfig.freeTierKey: AriaUsageConfig.freeTierName
-        case "free_demo": String(localized: "usage.plan.free_demo", defaultValue: "Free Demo")
-        case "basic": String(localized: "usage.plan.basic", defaultValue: "Basic")
-        case "basic_plus": String(localized: "usage.plan.basic_plus", defaultValue: "Basic Plus")
-        case "professional": String(localized: "usage.plan.professional", defaultValue: "Professional")
-        case "enterprise": String(localized: "usage.plan.enterprise", defaultValue: "Enterprise")
-        default: key
-        }
-    }
+    /// Il nome di un piano. Una chiave sconosciuta si mostra com'è (AriaPlanName, l'unica tabella dei nomi).
+    static func planName(_ key: String) -> String { AriaPlanName.of(key) }
 
     /// Il nome di un tipo di azione: i punti della chiave diventano trattini bassi (`chat.reply` → `chat_reply`).
     /// Una chiave sconosciuta si mostra com'è; `nil` è "Not attributed".

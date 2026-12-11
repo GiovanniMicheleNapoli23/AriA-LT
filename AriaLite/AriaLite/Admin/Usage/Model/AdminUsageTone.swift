@@ -26,6 +26,17 @@ nonisolated struct AdminUsageMailAction: Sendable, Equatable {
     var url: URL
 }
 
+/// [Choose a plan] nella pagina Usage: apre il selettore dell'app (contratto "Trial settings", §4), non una mail. È
+/// un link interno che AdminUsageView riconosce e trasforma nel foglio del selettore; così l'avviso, la scheda del
+/// limite e l'archivio usano lo stesso bottone senza conoscere il view model.
+nonisolated enum AdminUsagePlanChoice {
+    static let url = URL(string: "arialite://choose-plan")!
+
+    static var action: AdminUsageMailAction {
+        AdminUsageMailAction(label: String(localized: "Choose a plan"), url: url)
+    }
+}
+
 /// La mail alle vendite: `mailto:` con l'oggetto codificato come `encodeURIComponent` della web.
 nonisolated enum AdminUsageMail {
     static func url(email: String, subject: String) -> URL? {

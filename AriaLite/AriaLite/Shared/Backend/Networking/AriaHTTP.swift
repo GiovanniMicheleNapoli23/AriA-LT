@@ -33,20 +33,35 @@ nonisolated enum AriaHTTP {
     /// prima dei codici, i rifiuti dei diritti prima di quelli delle persone e dell'uso.
     static func check(_ response: URLResponse, _ data: Data) throws {
         guard let http = response as? HTTPURLResponse else { throw AriaError.stream("No HTTP response") }
+        guard !(200..<300).contains(http.statusCode) else { return }
+        try check(http, data, json: json(data))
+    }
+
+    /// Il corpo di un rifiuto come JSON; `nil` se non lo è (l'HTML di un gateway, un corpo vuoto).
+    static func json(_ data: Data) -> AriaJSON? {
+        try? JSONDecoder().decode(AriaJSON.self, from: data)
+    }
+
+    /// Come `check`, per chi ha già letto il corpo (`json`): AriaAPIClient lo legge una volta sola per tutti i suoi
+    /// controlli. Solo per una risposta fuori da 2xx.
+    static func check(_ http: HTTPURLResponse, _ data: Data, json: AriaJSON?) throws {
         let status = http.statusCode
-        guard !(200..<300).contains(status) else { return }
-        // Il corpo si legge una volta sola.
-        let json = try? JSONDecoder().decode(AriaJSON.self, from: data)
         let errorCode = json.flatMap(code(in:))
         let serverDetail = json?["detail"]
-        // Free plan: si decide solo su `detail.code`, prima di ogni altro rifiuto.
-        if let refusal = AriaFreeTierRefusal(detail: serverDetail) {
-            throw AriaError.freeTier(refusal)
+        // I tre 402 del contratto "Trial settings" si riconoscono dal codice, mai dallo stato: il blocco e lo spazio
+        // pieno da `detail.code`, lo stop al tetto di spesa da `error.type` (lì `error.code` è il NUMERO 402 e non
+        // c'è `detail`). Prima di ogni altro rifiuto.
+        if let lock = AriaTrialEnded(detail: serverDetail) {
+            throw AriaError.trialEnded(lock)
         }
-        // 402 al tetto di spesa: `{"error":{"type":"spend_cap_reached","code":402}}`. Il `code` qui è il NUMERO 402,
-        // quindi si legge `error.type`.
-        if status == 402, json?["error"]?["type"]?.stringValue == "spend_cap_reached" {
-            throw AriaError.spendCapReached(detail(from: data))
+        if let full = AriaStorageFull(detail: serverDetail) {
+            throw AriaError.storageFull(full)
+        }
+        if status == 402, let stop = AriaSpendCapStop(body: json) {
+            throw AriaError.spendCapReached(stop)
+        }
+        if errorCode == AriaPlanChoiceAPI.notOnSaleCode {
+            throw AriaError.planNotOnSale
         }
         if status == 403 {
             if (http.value(forHTTPHeaderField: "Server") ?? "").localizedCaseInsensitiveContains("cloudfront") {
@@ -66,7 +81,7 @@ nonisolated enum AriaHTTP {
         // Mai su un 403: `membership_suspended` lì è il rifiuto dei diritti (Agent Studio), non quello delle persone.
         if status != 403 {
             if let refusal = errorCode.flatMap(AriaPeopleRefusal.init(rawValue:)) {
-                throw AriaError.peopleRefused(refusal, detail: detail(from: data))
+                throw AriaError.peopleRefused(refusal, detail: detail(in: json, raw: data))
             }
             if let refusal = AriaUsageRefusal(data) { throw AriaError.usageRefused(refusal) }
         }
@@ -75,13 +90,13 @@ nonisolated enum AriaHTTP {
         }
         if status == 422, let field = serverDetail?["field"]?.stringValue, let valid = serverDetail?["valid"]?.arrayValue {
             throw AriaError.invalidChoice(field: field, valid: valid.compactMap(\.stringValue),
-                                          message: serverDetail?["message"]?.stringValue ?? detail(from: data))
+                                          message: serverDetail?["message"]?.stringValue ?? detail(in: json, raw: data))
         }
         if let serverCode = errorCode.flatMap(AriaServerCode.init(rawValue:)) {
             let missing = serverDetail?["missing"]?.arrayValue.compactMap(\.stringValue) ?? []
             throw AriaError.workOrder(serverCode, missing: missing)
         }
-        throw AriaError.http(status: status, detail: detail(from: data))
+        throw AriaError.http(status: status, detail: detail(in: json, raw: data))
     }
 
     /// Il gateway davanti all'host non raggiunge il server (502/503/504): l'host è giù, non ha rifiutato lui.
@@ -115,10 +130,10 @@ nonisolated enum AriaHTTP {
 
     /// Codice dell'errore: {"code": "…"} oppure annidato in `detail` / `error`.
     static func code(from data: Data) -> String? {
-        (try? JSONDecoder().decode(AriaJSON.self, from: data)).flatMap(code(in:))
+        json(data).flatMap(code(in:))
     }
 
-    private static func code(in json: AriaJSON) -> String? {
+    static func code(in json: AriaJSON) -> String? {
         (json["code"] ?? json["detail"]?["code"] ?? json["error"]?["code"])?.stringValue
     }
 
@@ -126,8 +141,12 @@ nonisolated enum AriaHTTP {
     /// aria-backend, HTTPException con testo semplice: {"error": {"message": "…", "code": 403, …}}
     /// better-auth (host di accesso): {"message": "…", "code": "…"} oppure {"error": "…"}
     static func detail(from data: Data) -> String {
-        guard let json = try? JSONDecoder().decode(AriaJSON.self, from: data),
-              let detail = json["detail"] ?? json["message"] ?? json["error"]?["message"] ?? json["error"] else {
+        detail(in: json(data), raw: data)
+    }
+
+    /// Come `detail(from:)`, per chi ha già letto il corpo.
+    static func detail(in json: AriaJSON?, raw data: Data) -> String {
+        guard let json, let detail = json["detail"] ?? json["message"] ?? json["error"]?["message"] ?? json["error"] else {
             return String(decoding: data.prefix(500), as: UTF8.self)
         }
         return switch detail {

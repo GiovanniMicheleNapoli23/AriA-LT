@@ -68,10 +68,9 @@ nonisolated enum AdminAgentStudioAPI {
         case "not_a_member": return .http(status: 403, detail: "not_a_member")
         case "membership_suspended": return .http(status: 403, detail: "membership_suspended")
         case "operation_forbidden": return .notOnPhone
-        // La demo gratuita è finita a run aperto: è il blocco, non un diritto tolto.
-        case "demo_ended":
-            return .freeTier(AriaFreeTierRefusal(detail: line["detail"])
-                             ?? AriaFreeTierRefusal(code: .demoEnded))
+        // La prova è finita a run aperto: è il blocco, non un diritto tolto. Lo stream non si riapre.
+        case AriaTrialEnded.code:
+            return .trialEnded(AriaTrialEnded(detail: line["detail"]) ?? AriaTrialEnded())
         default: return .permissionDenied(AriaPermissionDenial(line) ?? AriaPermissionDenial())
         }
     }

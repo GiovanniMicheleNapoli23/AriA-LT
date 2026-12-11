@@ -327,8 +327,8 @@ final class AdminAgentStudioRunViewModel {
         switch error {
         case .permissionDenied, .notOnPhone:
             backend.accessMayHaveChanged()
-        case .freeTier(let refusal):
-            backend.noteFreeTier(refusal)
+        case .trialEnded(let lock):
+            backend.noteTrialEnded(lock)
         case .http(_, "not_a_member") where backend.api.auth.isMobileSession:
             await backend.api.auth.discardSession()
             throw AriaError.signedOut

@@ -13,9 +13,8 @@ import Foundation
 
 nonisolated enum AdminUsageStorageBuilder {
     /// Quale frase del piano si legge: la prima che vale (nessun piano, prova, contratto, altrimenti add-on fatturato).
-    /// `free`: la demo gratuita, dove i caricamenti si fermano al limite (mai "uploads keep working").
     nonisolated enum Wording: Sendable, Equatable {
-        case bill, trial, contract, fallback, free
+        case bill, trial, contract, fallback
     }
 
     static func wording(_ storage: AriaUsageStorage) -> Wording {
@@ -36,7 +35,7 @@ nonisolated enum AdminUsageStorageBuilder {
         guard let used = storage.usedBytes else { return nil }
         let locale = f.locale
         let included: Int? = storage.state != .unlimited && (storage.includedBytes ?? 0) > 0 ? storage.includedBytes : nil
-        let plan = f.free ? .free : wording(storage)
+        let plan = wording(storage)
         let owner = f.owner
         let price = owner && plan == .bill ? storage.pricePerGbMonth : nil
 
@@ -87,8 +86,12 @@ nonisolated enum AdminUsageStorageBuilder {
             // non fanno promesse su un prezzo.
             let asOwner = owner && !(plan == .bill && price == nil)
             let priceText = price.map { f.money($0) } ?? ""
-            result.notice = notice(tone: tone, wording: plan, asOwner: asOwner, left: left, total: total,
-                                 over: overText, price: priceText)
+            result.notice = f.config.refusesUploadsAtCap
+                ? refuseNotice(tone: tone, wording: plan, used: usedText, total: total, over: overText)
+                : notice(tone: tone, wording: plan, asOwner: asOwner, left: left, total: total,
+                         over: overText, price: priceText)
+        } else if included != nil, f.config.refusesUploadsAtCap {
+            result.uploadsNote = uploadsStop
         }
         result.action = action(f, wording: plan, price: price)
         return result
@@ -96,9 +99,12 @@ nonisolated enum AdminUsageStorageBuilder {
 
     // MARK: Azione
 
-    /// L'unica azione di vendita: add-on a pagamento (con il prezzo del server), prova ("Choose a plan"), contratto
-    /// ("Contact sales"). Solo un titolare, e c'è un indirizzo. Senza piano non ce n'è.
+    /// L'unica azione di vendita: add-on a pagamento (con il prezzo del server), prova ("Choose a plan", il
+    /// selettore dell'app), contratto ("Contact sales"). Solo un titolare. Senza piano non ce n'è.
     static func action(_ f: AdminUsageFacts, wording: Wording, price: Decimal?) -> AdminUsageMailAction? {
+        // La prova apre il selettore dell'app: lo vede chi può scegliere il piano, e non serve un indirizzo.
+        if wording == .trial { return f.canChoosePlan ? AdminUsagePlanChoice.action : nil }
+        // Le altre scrivono alle vendite: solo un titolare, e c'è un indirizzo.
         guard f.owner, let email = f.email else { return nil }
         switch wording {
         case .bill:
@@ -107,8 +113,7 @@ nonisolated enum AdminUsageStorageBuilder {
             let label = String(localized: "Add storage · \(amount) / GB / month")
             return AdminUsageMail.action(label: label, subject: label, email: email)
         case .trial:
-            let label = String(localized: "Choose a plan")
-            return AdminUsageMail.action(label: label, subject: label, email: email)
+            return nil
         case .contract:
             let label = String(localized: "Contact sales")
             guard let key = f.config.plan?.tier, !key.isEmpty else {
@@ -116,8 +121,7 @@ nonisolated enum AdminUsageStorageBuilder {
             }
             let currentPlan = AdminUsageWords.planName(key)
             return AdminUsageMail.action(label: label, subject: String(localized: "\(currentPlan) plan: contact sales"), email: email)
-        case .fallback, .free:
-            // Free plan: il piano si sceglie nell'app (non per email), dalla schermata del blocco o dai banner.
+        case .fallback:
             return nil
         }
     }

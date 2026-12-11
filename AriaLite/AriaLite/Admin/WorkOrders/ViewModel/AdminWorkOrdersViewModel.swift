@@ -52,6 +52,8 @@ final class AdminWorkOrdersViewModel {
 
     /// Il form di creazione aperto (sheet).
     var createForm: AdminWorkOrderFormViewModel?
+    /// Ordine toccato in una notifica push, in attesa che la lista lo apra (AriaPushTapRouter).
+    var openRequest: String?
 
     static let pageSize = 50
 
@@ -93,6 +95,7 @@ final class AdminWorkOrdersViewModel {
         errorMessage = nil
         isForbidden = false
         createForm = nil
+        openRequest = nil
         loadedPlantId = nil
         directory.reset()
     }
@@ -374,5 +377,15 @@ final class AdminWorkOrdersViewModel {
 
     func detailModel(for order: AdminWorkOrder) -> AdminWorkOrderDetailViewModel {
         AdminWorkOrderDetailViewModel(order: order, list: self)
+    }
+
+    /// Ordine toccato in una notifica: si legge, e la lista apre il suo dettaglio. `nil` se non c'è più, il ruolo
+    /// non lo concede o la rete manca: resta la lista.
+    func requestedRoute() async -> AdminWorkOrderRoute? {
+        guard let id = openRequest else { return nil }
+        // Si azzera a lettura finita: azzerarlo prima cambia l'id del task, e SwiftUI annulla la lettura in corso.
+        defer { if openRequest == id { openRequest = nil } }
+        guard let order = try? await api.detail(id) else { return nil }
+        return AdminWorkOrderRoute(order: order)
     }
 }

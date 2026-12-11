@@ -7,7 +7,8 @@
 //  Le rotte che dal 20/10/2026 l'operatore condivide con un membro della web (guida "operator member
 //  parity"): suggerimenti, contatore del contesto, dettatura, conferma e traduzione dei fatti, closeout,
 //  report e .docx. Più la lista di controllo della guida: su un backend senza la rotta (403
-//  `operation_forbidden`) la funzione si nasconde invece di riprovare, e la registrazione push non parte.
+//  `operation_forbidden`) la funzione si nasconde invece di riprovare. La registrazione push, che allora non
+//  aveva una rotta, ora è in PushEnrollmentTests.
 //
 
 import Foundation
@@ -468,15 +469,6 @@ extension BackendTests {
         @Test(arguments: [(nil, 120_000), (25_000_000, 120_000), (1_000_000, 37_500)] as [(Int?, Int)])
         func recordingStopsBeforeTheServerLimit(maxBytes: Int?, expectedMilliseconds: Int) {
             #expect(AriaDictation.recordingLimit(maxAudioBytes: maxBytes) == .milliseconds(expectedMilliseconds))
-        }
-
-        // MARK: Push
-
-        @Test func thePushTokenIsNotSentToAGuessedRoute() {
-            AriaPushNotifications.shared.didRegister(Data([0xAB, 0x01]))
-
-            #expect(AriaPushNotifications.shared.deviceToken == "ab01")
-            #expect(server.calls.isEmpty, "nessuna rotta per i token: niente registrazione")
         }
     }
 }

@@ -37,6 +37,8 @@ nonisolated struct AdminUsageStorageCard: Sendable, Equatable {
     var addonText: String?
     /// "Your storage is set in your contract.": un titolare senza capacità dichiarata.
     var contractNote: String?
+    /// "Uploads stop when your plan's storage is full.": su un piano che ferma i caricamenti, finché c'è spazio.
+    var uploadsNote: String?
     /// "Almost full" / "Over limit".
     var badge: String?
     var notice: Notice?

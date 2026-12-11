@@ -73,6 +73,15 @@ nonisolated enum AdminDocumentsAPI {
 
     // MARK: Utilità
 
+    /// POST /v1/documents/upload/check: se un caricamento di file di queste misure (in byte) sarebbe rifiutato per
+    /// lo spazio pieno (`refused`). Da 1 a `maxCheckedSizes` misure; usa la stessa regola dell'invio.
+    static func uploadCheck(sizes: [Int]) -> AriaEndpoint<AdminDocumentUploadCheck> {
+        .post("v1/documents/upload/check", body: AdminDocumentUploadCheckBody(fileSizes: sizes))
+    }
+
+    /// Quante misure accetta il controllo in una chiamata.
+    static let maxCheckedSizes = 500
+
     private static func clamp(_ limit: Int) -> Int { min(max(limit, 1), maxPage) }
 
     /// GET con i soli parametri presenti (`AriaEndpoint.get` non salta i nil).
@@ -93,4 +102,21 @@ nonisolated struct AdminDocumentConflictBody: Encodable, Sendable {
     let companyId: String
     let plantId: String
     let fileNames: [String]
+}
+
+nonisolated struct AdminDocumentUploadCheckBody: Encodable, Sendable {
+    let fileSizes: [Int]
+}
+
+/// La risposta del controllo prima dell'invio: all'app serve solo `refused` (un valore assente o illeggibile vale
+/// `false`: decide il server sull'invio).
+nonisolated struct AdminDocumentUploadCheck: Decodable, Sendable {
+    let refused: Bool
+
+    private enum CodingKeys: String, CodingKey { case refused }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        refused = (try? c.decodeIfPresent(Bool.self, forKey: .refused)) ?? false
+    }
 }

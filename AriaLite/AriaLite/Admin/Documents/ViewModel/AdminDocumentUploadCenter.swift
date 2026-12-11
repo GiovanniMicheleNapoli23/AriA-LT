@@ -8,8 +8,10 @@
 //  quindi il foglio si chiude subito e l'invio continua (anche in background, con AdminDocumentUploadSession).
 //  Ogni file ha la sua barra; uno fallito resta con il motivo per riprovarlo o toglierlo. Un 401 si riprova
 //  da solo una volta con un token nuovo. All'avvio ritrova i caricamenti lasciati dall'esecuzione precedente.
-//  Il primo 402 `demo_storage_full` ferma il lotto: gli altri file non ancora arrivati al server si annullano e
-//  restano falliti con lo stesso motivo (avrebbero lo stesso rifiuto); quelli già caricati restano come sono.
+//  Lo spazio pieno (contratto "Trial settings", §6): prima di spedire un byte si chiede al server se il caricamento
+//  sarebbe rifiutato (POST /v1/documents/upload/check → `refused`, la stessa regola dell'invio); e il primo 402
+//  `storage_full` ferma il lotto: gli altri file non ancora arrivati al server si annullano e restano falliti con lo
+//  stesso motivo (avrebbero lo stesso rifiuto); quelli già caricati restano come sono.
 //
 
 import Foundation
@@ -55,16 +57,10 @@ final class AdminDocumentUploadCenter {
 
     func progress(of job: AdminDocumentUploadJob) -> Double { progress[job.id] ?? 0 }
 
-    /// Il motivo da mostrare per un job fallito. Lo spazio pieno si scrive ora (non quando è fallito): "Choose a plan"
-    /// o "Ask {owner}" dipende da `canChoosePlan`, che può arrivare con GET /v1/me dopo il rifiuto.
-    func failureText(for job: AdminDocumentUploadJob) -> String? {
-        guard job.isStorageFull else { return job.failure }
-        return AriaFreeTierRefusal.storageFullSentence(canChoosePlan: backend.canChoosePlan, ownerName: backend.demoOwnerName)
-    }
-
-    /// Mostrare [Choose a plan] sulla riga: spazio pieno e `canChoosePlan` (mai `isOwner`).
+    /// Mostrare [Choose a plan] sulla riga: lo spazio pieno di un'azienda in prova, a chi può scegliere il piano
+    /// (un piano dà più spazio; su un piano a pagamento si fa spazio togliendo documenti).
     func offersPlanChoice(for job: AdminDocumentUploadJob) -> Bool {
-        job.isStorageFull && backend.canChoosePlan
+        job.isStorageFull && backend.canChoosePlan && backend.isOnTrial
     }
 
     // MARK: Avvio
@@ -111,6 +107,9 @@ final class AdminDocumentUploadCenter {
         var notSaved: [AdminDocumentUploadFile] = []
         // Un lotto nuovo riparte da zero: il piano scelto o lo spazio liberato dal server valgono da ora.
         storageFullStop = nil
+        if await isRefusedUpFront(files.map(\.size)) {
+            storageFullStop = (AriaStorageFull.sentence, AriaStorageFull.code)
+        }
         for file in files {
             let job = AdminDocumentUploadJob(file: file, companyId: companyId, plantId: plantId, pipelines: pipelines,
                                              replaceExisting: replacing.contains(file.filename))
@@ -205,7 +204,22 @@ final class AdminDocumentUploadCenter {
         let message = AdminDocumentsFailure.message(for: error, backend: backend) ?? error.localizedDescription
         let code = AdminDocumentUploadJob.failureCode(for: error)
         markFailed(id, message: message, code: code)
-        if code == AriaFreeTierRefusal.Code.storageFull.rawValue { stopBatch(message: message, code: code ?? "") }
+        if let code, code == AriaStorageFull.code { stopBatch(message: message, code: code) }
+    }
+
+    /// Chiede prima (contratto §6): `true` se già il primo file sarebbe rifiutato per lo spazio pieno, cioè se il
+    /// lotto non può nemmeno cominciare. Con più file si chiede per tutti insieme e, solo se quelli non ci stanno,
+    /// per il primo: se il primo ci sta il lotto parte e si ferma da solo dove lo spazio finisce. Al più due
+    /// chiamate piccole al posto dei byte dei file. Se il controllo non risponde (rete, server precedente, più di
+    /// 500 file) si invia come sempre: decide il server sull'invio.
+    private func isRefusedUpFront(_ sizes: [Int]) async -> Bool {
+        guard let first = sizes.first, sizes.count <= AdminDocumentsAPI.maxCheckedSizes else { return false }
+        guard await isRefused(sizes) else { return false }
+        return sizes.count == 1 ? true : await isRefused([first])
+    }
+
+    private func isRefused(_ sizes: [Int]) async -> Bool {
+        (try? await backend.api.call(AdminDocumentsAPI.uploadCheck(sizes: sizes)))?.refused ?? false
     }
 
     private func markFailed(_ id: UUID, message: String, code: String?) {

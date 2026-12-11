@@ -30,7 +30,7 @@ nonisolated extension AdminUsageAlertBuilder {
         if f.owner, f.textOwner || noExtra {
             var body: String?
             if f.noPlan {
-                body = String(localized: "No plan is assigned yet; your company runs on Basic. Extra credits are not billed, and work continues as usual.")
+                body = AriaPlanName.noPlanAssignedNotBilled(runningOn: f.planKey)
             } else if let daily {
                 if noExtra {
                     if let cap = f.capText {

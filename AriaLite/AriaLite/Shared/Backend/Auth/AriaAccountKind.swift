@@ -35,11 +35,11 @@ nonisolated struct AriaMe: Decodable, Sendable {
     /// L'azienda ancora in onboarding di cui si è membri, con il proprio ruolo: con `owner` o `admin` tocca a noi
     /// scegliere il piano; un semplice membro compila solo il profilo.
     let onboardingCompany: AriaOnboardingCompany?
-    /// Solo con `Company-Id`: la demo gratuita dell'azienda (AriaFreeTier). `nil` fuori dal Free plan.
-    let freeTier: AriaFreeTier?
+    /// Solo con `Company-Id`: la prova è finita e l'azienda è bloccata (AriaTrialEnded). `nil` se non è bloccata.
+    let trialEnded: AriaTrialEnded?
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, email, operatorProfile, membership, access, jobRole, phone, onboardingCompany, freeTier
+        case id, name, email, operatorProfile, membership, access, jobRole, phone, onboardingCompany, trialEnded
     }
 
     init(from decoder: any Decoder) throws {
@@ -54,7 +54,7 @@ nonisolated struct AriaMe: Decodable, Sendable {
         jobRole = try? c.decodeIfPresent(String.self, forKey: .jobRole)
         phone = try? c.decodeIfPresent(String.self, forKey: .phone)
         onboardingCompany = try? c.decodeIfPresent(AriaOnboardingCompany.self, forKey: .onboardingCompany)
-        freeTier = try? c.decodeIfPresent(AriaFreeTier.self, forKey: .freeTier)
+        trialEnded = try? c.decodeIfPresent(AriaTrialEnded.self, forKey: .trialEnded)
     }
 
     /// L'account come lo ricorda l'app: per un operatore valgono nome ed email del profilo operatore.

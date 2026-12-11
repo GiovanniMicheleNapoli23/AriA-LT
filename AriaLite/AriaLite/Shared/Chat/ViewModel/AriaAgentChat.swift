@@ -762,8 +762,8 @@ final class AriaAgentChat {
                         try await api.review(sessionId: sessionId, outcome: review.outcome, rating: review.rating, issues: review.issues)
                         notice = String(localized: "Review saved.")
                     } catch {
-                        // Pausa della demo: lo dice il suo testo, non "non salvata".
-                        if backend.freeTierMessage(for: error) != nil {
+                        // Un rifiuto con le sue parole (stop al tetto di spesa, blocco): le dice lui, non "non salvata".
+                        if backend.refusalText(for: error) != nil {
                             handle(error)
                         } else {
                             lastError = String(localized: "Could not save the review.")
@@ -825,7 +825,7 @@ final class AriaAgentChat {
                 learningOutcome?.response = response
             } catch {
                 if learningOutcome?.id == id { learningOutcome = nil }
-                if backend.freeTierMessage(for: error) != nil {
+                if backend.refusalText(for: error) != nil {
                     handle(error)
                 } else {
                     lastError = String(localized: "Could not save to Aria's learned knowledge.")
@@ -857,7 +857,7 @@ final class AriaAgentChat {
         } catch {
             // Backend senza la rotta per l'operatore: "Notify" sparisce, riprovare non servirebbe.
             if backend.markUnavailable(.memoryConfirm, ifRefused: error) { return false }
-            if backend.freeTierMessage(for: error) != nil {
+            if backend.refusalText(for: error) != nil {
                 handle(error)
                 return false
             }
@@ -1078,24 +1078,23 @@ final class AriaAgentChat {
 
     /// La risposta finisce con un errore (la pausa di una ripresa fallita torna, così si può riprovare).
     private func fail(_ messageId: String, error: any Error, restoring interrupt: AriaInterrupt?) {
-        // Free plan (pausa o demo finita): il testo lo dà il backend con quello che sa della demo, e riprovare subito
-        // darebbe lo stesso rifiuto, come per il limite di spesa.
-        let freeTierText = backend.freeTierMessage(for: error)
+        // Stop al tetto di spesa, blocco di fine prova, spazio pieno: il testo lo dà il backend con quello che sa di
+        // crediti e prova, e riprovare subito darebbe lo stesso rifiuto.
+        let refusalText = backend.refusalText(for: error)
         update(messageId) { m in
             m.finished = true
             m.errorIsOffline = AriaHTTP.isOffline(error)
-            if case .spendCapReached? = error as? AriaError { m.errorIsFinal = true }
-            if freeTierText != nil { m.errorIsFinal = true }
+            if refusalText != nil { m.errorIsFinal = true }
             m.error = m.errorIsOffline ? AriaError.serverOffline.localizedDescription
-                                       : (freeTierText ?? error.localizedDescription)
+                                       : (refusalText ?? error.localizedDescription)
             if let interrupt {
                 m.interrupt = interrupt
                 m.interruptOutcome = nil
             }
         }
         // Il rifiuto sta già sulla risposta: nessun avviso in più, e mai l'errore globale.
-        if freeTierText != nil {
-            backend.handle(error)
+        if refusalText != nil {
+            noteRefusal(error)
             return
         }
         handle(error)
@@ -1234,11 +1233,11 @@ final class AriaAgentChat {
     }
 
     private func handle(_ error: any Error) {
-        // Free plan: la pausa non è un errore. Un avviso grigio con le parole della demo (feedback, revisione, memoria,
-        // fai spazio); il banner della pausa dice il resto. Mai l'errore globale (lo scarta già `backend.handle`).
-        if let text = backend.freeTierMessage(for: error) {
+        // Lo stop al tetto di spesa non è un guasto: un avviso grigio con le sue parole (feedback, revisione,
+        // memoria). Mai l'errore globale dell'app.
+        if let text = backend.refusalText(for: error) {
             warning = text
-            backend.handle(error)
+            noteRefusal(error)
             return
         }
         if AriaHTTP.isOffline(error) {
@@ -1247,9 +1246,17 @@ final class AriaAgentChat {
         } else {
             lastError = error.localizedDescription
         }
-        // Il limite di spesa è raggiunto: lo dice il banner della chat, non l'errore globale dell'app.
-        if case .spendCapReached? = error as? AriaError { return }
         backend.handle(error)
+    }
+
+    /// Un rifiuto che ha già le sue parole a schermo: il blocco di fine prova si segnala al backend (che mostra la
+    /// sua schermata), il resto finisce lì; il saldo si rilegge, così l'anello dei crediti dice lo stesso stop.
+    private func noteRefusal(_ error: any Error) {
+        switch error as? AriaError {
+        case .trialEnded?: backend.handle(error)
+        case .spendCapReached?: backend.usage.refreshAllowanceLater()
+        default: break
+        }
     }
 }
 

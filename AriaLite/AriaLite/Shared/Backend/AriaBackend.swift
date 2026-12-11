@@ -48,18 +48,17 @@ final class AriaBackend {
     /// `access` di GET /v1/me per l'azienda attiva: ruolo, sezioni e azioni. `nil`: non ancora letto, o un backend
     /// precedente ai ruoli (vale tutto come prima).
     private(set) var access: AriaAccess?
-    /// `freeTier` di GET /v1/me per l'azienda attiva: la demo gratuita (AriaFreeTier). `nil` fuori dal Free plan, o
-    /// non ancora letta. Una lettura fallita non la cambia: il blocco non si toglie per un errore di rete.
-    private(set) var freeTier: AriaFreeTier?
-    /// Un 402 `demo_ended` arrivato prima che GET /v1/me lo confermi: blocca subito l'app (con `is_owner` e
+    /// `trialEnded` di GET /v1/me per l'azienda attiva: la prova è finita e l'azienda è bloccata (AriaTrialEnded).
+    /// `nil` se non è bloccata, o non ancora letta. Una lettura fallita non lo cambia: il blocco non si toglie per un
+    /// errore di rete.
+    private(set) var trialEnded: AriaTrialEnded?
+    /// Un 402 `trial_ended` arrivato prima che GET /v1/me lo confermi: blocca subito l'app (con `can_choose_plan` e
     /// `owner_name` del rifiuto), finché una lettura di GET /v1/me partita dopo non dice che non è bloccata.
-    private(set) var demoEndedRefusal: AriaFreeTierRefusal?
-    /// L'ultimo 402 `demo_daily_limit` (con `resumes_at`): la pausa si mostra anche prima che GET /v1/me la confermi.
-    private(set) var dailyLimitRefusal: AriaFreeTierRefusal?
-    /// Quando un rifiuto della demo è arrivato: una lettura di GET /v1/me partita prima non lo cancella.
-    @ObservationIgnored private var lastDemoRefusalAt: ContinuousClock.Instant?
-    /// Quando l'app ha visto la demo sbloccarsi: per qualche secondo altri processi del server rispondono ancora
-    /// 402 `demo_ended` (contratto §7), e quei 402 non devono ribloccare (si rilegge solo GET /v1/me).
+    private(set) var trialEndedRefusal: AriaTrialEnded?
+    /// Quando il 402 `trial_ended` è arrivato: una lettura di GET /v1/me partita prima non lo cancella.
+    @ObservationIgnored private var lastTrialRefusalAt: ContinuousClock.Instant?
+    /// Quando l'app ha visto il blocco togliersi: per qualche secondo altri processi del server rispondono ancora
+    /// 402 `trial_ended` (contratto §3), e quei 402 non devono ribloccare (si rilegge solo GET /v1/me).
     @ObservationIgnored private var unlockedAt: ContinuousClock.Instant?
     /// L'ultima lettura riuscita di GET /v1/me e una lettura dei tocchi della shell in corso (refreshMembershipIfStale).
     @ObservationIgnored private var lastMembershipRead: ContinuousClock.Instant?
@@ -82,8 +81,8 @@ final class AriaBackend {
     @ObservationIgnored private var didBootstrap = false
     /// Rilegge i diritti quando il client li segnala vecchi (AriaContext.observe).
     @ObservationIgnored private var accessListener: Task<Void, Never>?
-    /// Applica i rifiuti del Free plan visti dal client (AriaContext.freeTierSignals).
-    @ObservationIgnored private var freeTierListener: Task<Void, Never>?
+    /// Applica i 402 `trial_ended` visti dal client (AriaContext.trialEndedSignals).
+    @ObservationIgnored private var trialEndedListener: Task<Void, Never>?
 
     init() {
         let api = Self.makeClient(.current)
@@ -342,7 +341,7 @@ final class AriaBackend {
         setSigningUp(false)
         membership = nil
         access = nil
-        clearFreeTier()
+        clearTrialLock()
         lastMembershipRead = nil
         companies = []
         plants = []
@@ -517,7 +516,7 @@ final class AriaBackend {
     private func clearMembership() async {
         membership = nil
         access = nil
-        clearFreeTier()
+        clearTrialLock()
         await api.context.setAccess(version: nil, followsRole: false)
     }
 
@@ -527,7 +526,7 @@ final class AriaBackend {
         switch result {
         case .success(let me):
             guard companyId == activeCompanyId else { return }
-            applyFreeTier(me.freeTier, startedAt: startedAt)
+            applyTrialEnded(me.trialEnded, startedAt: startedAt)
             let followed = rights.followsRole
             // Operatore o no lo dice GET /v1/me, non il link usato: chi entra col link dell'app (un owner, o chi si è
             // appena iscritto) parte da `.operator`. Un membro ristretto senza profilo operatore resta com'è: il suo
@@ -589,7 +588,7 @@ final class AriaBackend {
     }
 
     private func listenForAccessChanges() {
-        listenForFreeTier()
+        listenForTrialEnded()
         accessListener?.cancel()
         let signals = api.context.accessSignals
         accessListener = Task { [weak self] in
@@ -600,89 +599,96 @@ final class AriaBackend {
         }
     }
 
-    // MARK: Free plan
+    // MARK: Blocco di fine prova
 
-    private func listenForFreeTier() {
-        freeTierListener?.cancel()
-        let signals = api.context.freeTierSignals
-        freeTierListener = Task { [weak self] in
-            for await refusal in signals {
+    private func listenForTrialEnded() {
+        trialEndedListener?.cancel()
+        let signals = api.context.trialEndedSignals
+        trialEndedListener = Task { [weak self] in
+            for await lock in signals {
                 guard let self else { return }
-                self.noteFreeTier(refusal)
+                self.noteTrialEnded(lock)
             }
         }
     }
 
-    /// Un rifiuto del Free plan (da una risposta, da un errore passato a `handle`, dall'ultima riga di uno stream):
-    /// `demo_ended` blocca subito, `demo_daily_limit` mostra la pausa; poi la demo si rilegge da GET /v1/me.
-    func noteFreeTier(_ refusal: AriaFreeTierRefusal) {
+    /// Un 402 `trial_ended` (da una risposta, da un errore passato a `handle`, dall'ultima riga di uno stream):
+    /// l'app si blocca subito, poi il blocco si rilegge da GET /v1/me. Una schermata sola, quanti che siano i rifiuti.
+    func noteTrialEnded(_ lock: AriaTrialEnded) {
         guard isSignedIn else { return }
-        switch refusal.code {
-        case .demoEnded:
-            // Appena sbloccata (piano scelto): un altro processo del server può non saperlo ancora.
-            if let unlockedAt, ContinuousClock.now - unlockedAt < Self.unlockGrace { break }
-            lastDemoRefusalAt = .now
-            if demoEndedRefusal != refusal { demoEndedRefusal = refusal }
-        case .dailyLimit:
-            lastDemoRefusalAt = .now
-            if dailyLimitRefusal != refusal { dailyLimitRefusal = refusal }
-        case .storageFull, .notOnFreeTier, .planChoiceOwnerOnly, .planChoiceRequired:
-            break
+        // Appena sbloccata (piano scelto): un altro processo del server può non saperlo ancora.
+        if let unlockedAt, ContinuousClock.now - unlockedAt < Self.unlockGrace {
+            Task { await refreshMembershipIfStale(maxAge: .seconds(2)) }
+            return
         }
+        let wasLocked = isTrialLocked
+        lastTrialRefusalAt = .now
+        if trialEndedRefusal != lock { trialEndedRefusal = lock }
+        if !wasLocked { AriaAuthTrace.step("trial.locked", "402") }
         Task { await refreshMembershipIfStale(maxAge: .seconds(2)) }
     }
 
-    /// Quanto a lungo, dopo lo sblocco, un 402 `demo_ended` fa solo rileggere GET /v1/me.
-    static let unlockGrace: Duration = .seconds(60)
+    /// Quanto a lungo, dopo lo sblocco, un 402 `trial_ended` fa solo rileggere GET /v1/me (10 s, come la web).
+    static let unlockGrace: Duration = .seconds(10)
+    /// Dopo quanto si richiedono gli stabilimenti che un 402 in ritardo ha rifiutato allo sblocco: a tolleranza
+    /// scaduta. I test lo accorciano.
+    @ObservationIgnored var unlockRetryDelay: Duration = AriaBackend.unlockGrace
 
-    /// La demo letta da GET /v1/me. Il blocco e la pausa visti in un rifiuto restano finché una lettura partita dopo
-    /// il rifiuto non dice il contrario; decidono `locked` e `pausedToday`, mai `phase`.
-    private func applyFreeTier(_ tier: AriaFreeTier?, startedAt: ContinuousClock.Instant) {
-        let wasLocked = isDemoLocked
-        if tier != freeTier { freeTier = tier }
-        let readAfterRefusal = lastDemoRefusalAt.map { startedAt >= $0 } ?? true
-        if readAfterRefusal {
-            if tier?.locked != true, demoEndedRefusal != nil { demoEndedRefusal = nil }
-            // Una lettura partita dopo il rifiuto vale più del rifiuto: se la pausa c'è ancora, la dice lei (con la
-            // sua `resumesAt`, o senza fine); l'ora del rifiuto, ormai passata, non resta sul banner.
-            if dailyLimitRefusal != nil { dailyLimitRefusal = nil }
-        }
-        if wasLocked, !isDemoLocked {
+    /// Il blocco letto da GET /v1/me. Quello visto in un rifiuto resta finché una lettura partita dopo il rifiuto non
+    /// dice che non c'è più.
+    private func applyTrialEnded(_ lock: AriaTrialEnded?, startedAt: ContinuousClock.Instant) {
+        let wasLocked = isTrialLocked
+        if lock != trialEnded { trialEnded = lock }
+        let readAfterRefusal = lastTrialRefusalAt.map { startedAt >= $0 } ?? true
+        if readAfterRefusal, trialEndedRefusal != nil { trialEndedRefusal = nil }
+        if wasLocked, !isTrialLocked {
             unlockedAt = .now
-            AriaAuthTrace.step("freeTier.unlocked")
+            AriaAuthTrace.step("trial.unlocked")
             Task { await reloadAfterUnlock() }
-        } else if !wasLocked, isDemoLocked {
-            AriaAuthTrace.step("freeTier.locked", tier?.endedReason ?? demoEndedRefusal?.reason ?? "")
+        } else if !wasLocked, isTrialLocked {
+            AriaAuthTrace.step("trial.locked", "me")
         }
     }
 
     /// Sbloccata: stabilimenti e crediti si rileggono (durante il blocco rispondevano 402).
+    /// Per qualche secondo un altro processo del server può rispondere ancora 402 (contratto §3): se gli stabilimenti
+    /// sono stati rifiutati così, si richiedono una volta sola a tolleranza scaduta, o un'app aperta da bloccata
+    /// resterebbe senza stabilimenti.
     private func reloadAfterUnlock() async {
-        do {
-            try await reloadPlants()
-        } catch {
-            AriaAuthTrace.failure("freeTier.unlock.plants", error)
-        }
+        let companyId = activeCompanyId
+        var loaded = await reloadPlantsAfterUnlock()
         usage.companyChanged()
+        guard !loaded else { return }
+        try? await Task.sleep(for: unlockRetryDelay)
+        guard isSignedIn, !isTrialLocked, companyId == activeCompanyId else { return }
+        loaded = await reloadPlantsAfterUnlock()
+        if loaded { usage.companyChanged() }
     }
 
-    private func clearFreeTier() {
-        if freeTier != nil { freeTier = nil }
-        if demoEndedRefusal != nil { demoEndedRefusal = nil }
-        if dailyLimitRefusal != nil { dailyLimitRefusal = nil }
-        lastDemoRefusalAt = nil
+    /// `false` solo se il blocco ha rifiutato l'elenco: ogni altro esito (anche un errore di rete) non si riprova qui.
+    private func reloadPlantsAfterUnlock() async -> Bool {
+        do {
+            await prepareCompany(activeCompanyId)
+            return try await fetchPlants()
+        } catch {
+            AriaAuthTrace.failure("trial.unlock.plants", error)
+            return true
+        }
+    }
+
+    /// Azienda lasciata, o uscita: il blocco di fine prova non passa alla prossima.
+    private func clearTrialLock() {
+        if trialEnded != nil { trialEnded = nil }
+        if trialEndedRefusal != nil { trialEndedRefusal = nil }
+        lastTrialRefusalAt = nil
         unlockedAt = nil
     }
 
-    /// La scelta del piano è andata (200 con `free_tier: null`): l'azienda è sbloccata subito. Si toglie il blocco
-    /// senza aspettare GET /v1/me, poi lo si rilegge.
+    /// La scelta del piano è andata (200): il server ha già sbloccato l'azienda. Il blocco si rilegge da GET /v1/me e
+    /// la schermata si toglie quando `trialEnded` torna `null` (contratto §4): se un altro processo del server non lo
+    /// sa ancora, ci pensa la rilettura della schermata del blocco. Per `unlockGrace` un 402 in ritardo non riblocca.
     func planChosen() async {
-        let wasLocked = isDemoLocked
-        if demoEndedRefusal != nil { demoEndedRefusal = nil }
-        if freeTier != nil { freeTier = nil }
-        lastDemoRefusalAt = nil
         unlockedAt = .now
-        if wasLocked { await reloadAfterUnlock() }
         await refreshMembership()
     }
 
@@ -729,7 +735,7 @@ final class AriaBackend {
             dictationSupport = nil
             membership = nil
             access = nil
-            clearFreeTier()
+            clearTrialLock()
             await api.context.setAccess(version: nil, followsRole: false)
         }
         let companyChanged = companyId != activeCompanyId
@@ -739,22 +745,25 @@ final class AriaBackend {
         if companyChanged || !didBootstrap { usage.companyChanged() }
     }
 
-    private func fetchPlants() async throws {
+    /// `false` se il blocco di fine prova ha rifiutato l'elenco (gli stabilimenti restano quelli di prima).
+    @discardableResult
+    private func fetchPlants() async throws -> Bool {
         if activeCompanyId == nil {
             plants = []
         } else {
             do {
                 plants = try await api.get("v1/plants")
-            } catch AriaError.freeTier(let refusal) where refusal.code == .demoEnded {
+            } catch AriaError.trialEnded {
                 // Azienda bloccata: l'avvio finisce lo stesso (GET /v1/me dice il blocco) e lo stabilimento scelto
                 // resta, per quando un piano la riapre.
-                return
+                return false
             } catch AriaError.http where api.auth.isMobileSession {
                 // Elenco non disponibile: i lavori non hanno bisogno dello stabilimento, la chat sì.
                 plants = []
             }
         }
         await selectPlant(plants.first { $0.id == activePlantId }?.id ?? plants.first?.id)
+        return true
     }
 
     // MARK: Chat
@@ -797,10 +806,9 @@ final class AriaBackend {
     func handle(_ error: any Error) {
         // Sessione ancora chiusa da Face ID: la schermata di sblocco è già davanti, niente da mostrare.
         if case .locked? = error as? AriaError { return }
-        // Free plan: il blocco è la sua schermata, la pausa e lo spazio pieno si dicono dove sono successi. Mai un
-        // errore globale, mai un'uscita.
-        if case .freeTier(let refusal)? = error as? AriaError {
-            noteFreeTier(refusal)
+        // Fine prova: il blocco è la sua schermata. Mai un errore globale, mai un'uscita.
+        if case .trialEnded(let lock)? = error as? AriaError {
+            noteTrialEnded(lock)
             return
         }
         if case .signedOut? = error as? AriaError {

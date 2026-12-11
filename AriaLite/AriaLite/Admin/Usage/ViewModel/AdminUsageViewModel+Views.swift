@@ -34,13 +34,20 @@ extension AdminUsageViewModel {
 
     // MARK: Azioni dell'avviso
 
-    /// Fa ciò che l'azione dice: tornare al ciclo corrente, scorrere alla scheda del tetto o aprire la mail alle vendite.
+    /// Fa ciò che l'azione dice: tornare al ciclo corrente, scorrere alla scheda del tetto, aprire il selettore del
+    /// piano o la mail alle vendite.
     func perform(_ action: AdminUsageAlertAction, scrollToLimit: () -> Void, open: (URL) -> Void) {
         switch action.kind {
         case .back: backToCurrentCycle()
         case .limit: scrollToLimit()
+        case .plan(AdminUsagePlanChoice.url): choosePlan()
         case .plan(let url): open(url)
         }
+    }
+
+    /// [Choose a plan]: il selettore dell'app, coi piani del listino del server.
+    func choosePlan() {
+        showsPlanPicker = true
     }
 }
 

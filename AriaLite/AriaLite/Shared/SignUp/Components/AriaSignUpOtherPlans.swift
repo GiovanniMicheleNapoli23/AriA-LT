@@ -52,9 +52,11 @@ struct AriaSignUpOtherPlans: View {
                 Text(row.name)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.liteText)
-                Text(row.tagline)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if let tagline = row.tagline {
+                    Text(tagline)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

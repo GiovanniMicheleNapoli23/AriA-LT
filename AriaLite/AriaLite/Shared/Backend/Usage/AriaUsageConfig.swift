@@ -16,15 +16,19 @@ nonisolated struct AriaUsageTrial: Decodable, Sendable, Hashable {
     var startsOn: String?
     var endsOn: String?
     var daysLeft: Int?
+    /// La prova, alla fine, blocca l'azienda (`locks_at_end`). Serve solo al conto alla rovescia: `trial` è `null` a
+    /// prova finita, quindi il blocco non si decide mai da qui (lo dice `trialEnded` di GET /v1/me).
+    var locksAtEnd = false
 
     private enum CodingKeys: String, CodingKey {
-        case startsOn = "starts_on", endsOn = "ends_on", daysLeft = "days_left"
+        case startsOn = "starts_on", endsOn = "ends_on", daysLeft = "days_left", locksAtEnd = "locks_at_end"
     }
 
-    init(startsOn: String? = nil, endsOn: String? = nil, daysLeft: Int? = nil) {
+    init(startsOn: String? = nil, endsOn: String? = nil, daysLeft: Int? = nil, locksAtEnd: Bool = false) {
         self.startsOn = startsOn
         self.endsOn = endsOn
         self.daysLeft = daysLeft
+        self.locksAtEnd = locksAtEnd
     }
 
     init(from decoder: any Decoder) throws {
@@ -32,6 +36,7 @@ nonisolated struct AriaUsageTrial: Decodable, Sendable, Hashable {
         startsOn = c.ariaLenient(.startsOn)
         endsOn = c.ariaLenient(.endsOn)
         daysLeft = c.ariaWhole(.daysLeft)
+        locksAtEnd = c.ariaLenient(.locksAtEnd) ?? false
     }
 }
 
@@ -41,9 +46,13 @@ nonisolated struct AriaUsageConfig: Decodable, Sendable, Equatable {
         /// Crediti al giorno; `nil` su un piano a pool.
         var creditsPerDay: Decimal?
         var creditPoolPerCycle: Decimal?
+        /// `allow` o `refuse`: cosa fa il piano con un caricamento oltre il suo spazio. Assente (un server
+        /// precedente) vale `allow`.
+        var kbUploadsAtCap: String?
 
         private enum CodingKeys: String, CodingKey {
             case tier, creditsPerDay = "credits_per_day", creditPoolPerCycle = "credit_pool_per_cycle"
+            case kbUploadsAtCap = "kb_uploads_at_cap"
         }
 
         init(from decoder: any Decoder) throws {
@@ -51,6 +60,7 @@ nonisolated struct AriaUsageConfig: Decodable, Sendable, Equatable {
             tier = c.ariaLenient(.tier)
             creditsPerDay = c.ariaDecimal(.creditsPerDay)
             creditPoolPerCycle = c.ariaDecimal(.creditPoolPerCycle)
+            kbUploadsAtCap = c.ariaLenient(.kbUploadsAtCap)
         }
     }
 
@@ -203,6 +213,10 @@ nonisolated struct AriaUsageConfig: Decodable, Sendable, Equatable {
     }
 
     var isOnTrial: Bool { trial != nil }
+
+    /// Il piano ferma i caricamenti quando il suo spazio è pieno (`plan.kb_uploads_at_cap` = `refuse`): mai dire che
+    /// continuano o che lo spazio in più si fattura.
+    var refusesUploadsAtCap: Bool { plan?.kbUploadsAtCap == "refuse" }
 
     /// La nota sotto la risposta si mostra salvo `ui.credit_note_mode == "off"`.
     var showsCreditNote: Bool { creditNoteMode != "off" }
