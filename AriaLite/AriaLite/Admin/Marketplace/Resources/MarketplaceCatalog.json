@@ -1,5 +1,5 @@
 {
-  "source": "aria-web c0e3638f",
+  "source": "aria-web 45687b46",
   "items": [
     {
       "id": "skill:shift-handover",
@@ -1254,6 +1254,216 @@
         "endpoint": "https://backend.composio.dev/aria-toolkit/figma",
         "brandHex": "#F24E1E",
         "brandImage": "ConnectorBrands/figma"
+      }
+    },
+    {
+      "id": "connector:onedrive",
+      "sourceId": "onedrive",
+      "kind": "connector",
+      "name": "OneDrive",
+      "summary": "Connect your own OneDrive so ARIA can read the details, versions and sharing of your files and of the SharePoint files your account reaches, and their text where file reading is on, and copy, share or change them once you approve. No file or sheet is deleted; clearing a workbook range asks first.",
+      "publisher": "Microsoft OneDrive",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "HardDrive",
+      "adds": [
+        "Open a file from its link or its path",
+        "Read a file's details, versions and who has access",
+        "Read a PDF or Office file's text, where file reading is on",
+        "Read SharePoint sites and lists",
+        "Copy a file, check it in or out, or discard a check-out (with approval)",
+        "Follow a file, start an upload or add an item to a SharePoint list (with approval)",
+        "Add a sheet to a workbook, recalculate it, or format or clear a range (with approval)",
+        "Share a file or create a sharing link (with approval)"
+      ],
+      "keywords": [
+        "Microsoft OneDrive · work or school accounts"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Microsoft OneDrive · work or school accounts",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/one_drive",
+        "brandHex": "#0F78D4",
+        "brandImage": "ConnectorBrands/onedrive"
+      }
+    },
+    {
+      "id": "connector:excel",
+      "sourceId": "excel",
+      "kind": "connector",
+      "name": "Excel",
+      "summary": "Connect your own Microsoft account so ARIA can read the named ranges, charts and comments of your Excel workbooks, and a whole workbook's text where file reading is on, and add rows, sheets, tables and charts once you approve. No sheet, table, row or file is deleted; clearing a range asks first.",
+      "publisher": "Microsoft Excel",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "Sheet",
+      "adds": [
+        "Read named ranges and ranges derived from them",
+        "Read charts, comments and a workbook's details",
+        "Read a whole workbook's text, where file reading is on",
+        "Add a sheet, table, column or row (with approval)",
+        "Add a chart, a named range or a comment (with approval)",
+        "Sort or filter a table, fit columns or clear a range (with approval)",
+        "Turn a table into a plain range, or recalculate a workbook (with approval)",
+        "Create a workbook, copy it or export it to PDF (with approval)",
+        "Create a folder or start an upload (with approval)",
+        "Share a workbook (with approval)"
+      ],
+      "keywords": [
+        "Microsoft Excel · work or school accounts"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Microsoft Excel · work or school accounts",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/excel",
+        "brandHex": "#107C41",
+        "brandImage": "ConnectorBrands/excel"
+      }
+    },
+    {
+      "id": "connector:word",
+      "sourceId": "word",
+      "kind": "connector",
+      "name": "Word",
+      "summary": "Connect your own Microsoft account so ARIA can find and read your Word documents, and write, comment on or fill them once you approve. Nothing is deleted or shared.",
+      "publisher": "Microsoft Word",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "FileText",
+      "adds": [
+        "Find and read Word documents",
+        "Read a document's versions, your drives and SharePoint libraries",
+        "Create a document or fill a template (with approval)",
+        "Add text, replace text or comment (with approval)",
+        "Copy, move or rename a document (with approval)",
+        "Restore an earlier version (with approval)"
+      ],
+      "keywords": [
+        "Microsoft Word · work or school accounts"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Microsoft Word · work or school accounts",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/microsoft_word",
+        "brandHex": "#185ABD",
+        "brandImage": "ConnectorBrands/word"
+      }
+    },
+    {
+      "id": "connector:powerpoint",
+      "sourceId": "powerpoint",
+      "kind": "connector",
+      "name": "PowerPoint",
+      "summary": "Connect your own Microsoft account so ARIA can find and read your presentations, and create, update or share them once you approve. Nothing is deleted.",
+      "publisher": "Microsoft PowerPoint",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "Presentation",
+      "adds": [
+        "Find and read presentations and their slides",
+        "Read layouts, thumbnails and versions",
+        "Create a presentation or fill a template (with approval)",
+        "Update slides, replace text or reorder slides (with approval)",
+        "Copy, rename, move or upload a presentation (with approval)",
+        "Create a folder, or check a presentation in or out (with approval)",
+        "Restore an earlier version (with approval)",
+        "Create a sharing link (with approval)"
+      ],
+      "keywords": [
+        "Microsoft PowerPoint · work or school accounts"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Microsoft PowerPoint · work or school accounts",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/microsoft_powerpoint",
+        "brandHex": "#D35230",
+        "brandImage": "ConnectorBrands/powerpoint"
+      }
+    },
+    {
+      "id": "connector:google-docs",
+      "sourceId": "google-docs",
+      "kind": "connector",
+      "name": "Google Docs",
+      "summary": "Connect your own Google account so ARIA can search and read your Google Docs, and write, restructure or copy them once you approve. Nothing is deleted or shared.",
+      "publisher": "Google Docs",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "FileText",
+      "adds": [
+        "Search and read documents",
+        "Read a document's structure",
+        "Read a spreadsheet's values and charts, and who has access to a file",
+        "Create or copy a document (with approval)",
+        "Create a Drive file or folder, or upload a file to Drive (with approval)",
+        "Insert or replace text, or rewrite a section (with approval)",
+        "Add tables, headers, footers, tabs and images (with approval)",
+        "Change a document's styles (with approval)"
+      ],
+      "keywords": [
+        "Google Docs · any Google account"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Google Docs · any Google account",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/googledocs",
+        "brandHex": "#4285F4",
+        "brandImage": "ConnectorBrands/google-docs"
+      }
+    },
+    {
+      "id": "connector:google-sheets",
+      "sourceId": "google-sheets",
+      "kind": "connector",
+      "name": "Google Sheets",
+      "summary": "Connect your own Google account so ARIA can search and read your Google Sheets, and write values, rows, sheets and charts once you approve. No sheet, row, column or chart is deleted and nothing is shared; clearing values asks first.",
+      "publisher": "Google Sheets",
+      "area": "Systems & data",
+      "descriptor": "Knowledge & docs",
+      "icon": "Sheet",
+      "adds": [
+        "Search spreadsheets and read their sheets and values",
+        "Find a row, and read validation, conditional formats and charts",
+        "Create a spreadsheet or a sheet (with approval)",
+        "Append or write values, or find and replace (with approval)",
+        "Insert rows or columns, sort, filter and format (with approval)",
+        "Add or move a chart (with approval)",
+        "Copy a sheet, or move a spreadsheet to a folder (with approval)",
+        "Clear values (with approval)"
+      ],
+      "keywords": [
+        "Google Sheets · any Google account"
+      ],
+      "connector": {
+        "category": "Knowledge & docs",
+        "vendors": "Google Sheets · any Google account",
+        "preview": false,
+        "custom": false,
+        "auth": "oauth",
+        "setup": "one-click",
+        "endpoint": "https://backend.composio.dev/aria-toolkit/googlesheets",
+        "brandHex": "#34A853",
+        "brandImage": "ConnectorBrands/google-sheets"
       }
     },
     {

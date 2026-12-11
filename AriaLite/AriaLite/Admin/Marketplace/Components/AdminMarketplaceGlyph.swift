@@ -40,6 +40,8 @@ struct AdminMarketplaceGlyph: View {
         "BrickWall": "square.grid.3x3.fill",
         "Palette": "paintpalette", "Video": "video", "Bug": "ladybug", "CreditCard": "creditcard",
         "FolderGit2": "folder", "Frame": "square.dashed",
+        "HardDrive": "internaldrive", "Sheet": "tablecells", "FileText": "doc.text",
+        "Presentation": "rectangle.on.rectangle.angled",
     ]
 
     private var systemImage: String {
