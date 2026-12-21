@@ -14,6 +14,8 @@
 //  Scrive `AriaLite/Admin/Marketplace/Resources/MarketplaceCatalog.json` (testi in inglese, come la web) e
 //  `scripts/marketplace-strings.json`, l'elenco dei testi da tradurre: le traduzioni italiane stanno in
 //  `MarketplaceCatalog.it.json` (testo inglese → italiano), e quelle che mancano restano in inglese.
+//  Scrive anche i loghi dei connettori (`Assets.xcassets/ConnectorBrands`) e `Shared/Chat/Resources/
+//  ConnectorToolTitles.json`, i titoli della web dei tool dei connettori (inglese e italiano) per la chat.
 //
 
 import { createRequire } from "node:module"
@@ -208,3 +210,45 @@ for (const c of [...connectors.CONNECTORS, ...connectors.RETIRED_CONNECTORS]) {
   marks += 1
 }
 console.log(`${marks} loghi in Assets.xcassets/ConnectorBrands`)
+
+// I titoli dei tool dei connettori sulla card di approvazione e nella striscia dei tool, come `toolTitle` della web
+// (components/agent/tool-title.ts): i titoli `mcp_*` di `agent.toolLabels` in inglese e italiano, le due frasi dei
+// connettori collassati (`agent.collapsedTool`), i nomi tagliati a 64 caratteri, e per ogni card il nome e i prefissi
+// che i nomi dei tool del server ripetono (`toolLabel` in connector-live-tools.tsx).
+const CHAT_RESOURCES = join(HERE, "../AriaLite/Shared/Chat/Resources")
+const messages = (lang) => JSON.parse(readFileSync(join(WEB, "messages", `${lang}.json`), "utf8")).agent
+const titleSlug = (text) => text.toLowerCase().replace(/[^a-z0-9_]+/g, "_")
+const squash = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
+const sourceOf = (path) => readFileSync(join(WEB, path), "utf8")
+// Le due tabelle non sono esportate dai moduli (e caricarli tira dentro React): si leggono dal sorgente.
+const record = (text, name) => {
+  const body = text.match(new RegExp(`${name}[^=]*=\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1]
+  if (!body) throw new Error(`${name} non trovato`)
+  return Object.fromEntries([...body.matchAll(/([A-Za-z0-9_]+)\s*:\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]))
+}
+const toolTitleSource = sourceOf("components/agent/tool-title.ts")
+const liveToolsSource = sourceOf("components/agent-studio/connector-live-tools.tsx")
+const toolkitOf = (endpoint) => {
+  try {
+    const url = new URL(endpoint)
+    if (url.protocol !== "https:" || !(url.hostname === "composio.dev" || url.hostname.endsWith(".composio.dev"))) return null
+    return url.pathname.split("/").filter(Boolean).pop() ?? null
+  } catch {
+    return null
+  }
+}
+const toolTitles = {
+  source: output.source,
+  titles: Object.fromEntries(["en", "it"].map((lang) => [lang, Object.fromEntries(
+    Object.entries(messages(lang).toolLabels).filter(([name]) => name.startsWith("mcp_")))])),
+  collapsed: Object.fromEntries(["en", "it"].map((lang) => [lang, messages(lang).collapsedTool])),
+  cutNames: record(toolTitleSource, "CUT_TOOL_NAMES"),
+  acronyms: record(liveToolsSource, "const ACRONYMS"),
+  connectors: Object.fromEntries([...connectors.CONNECTORS, ...connectors.RETIRED_CONNECTORS].map((c) => [titleSlug(c.id), {
+    name: c.name,
+    prefixes: [...new Set([c.id, c.name, toolkitOf(c.endpoint)].filter(Boolean).map(squash))],
+  }])),
+}
+mkdirSync(CHAT_RESOURCES, { recursive: true })
+writeFileSync(join(CHAT_RESOURCES, "ConnectorToolTitles.json"), JSON.stringify(toolTitles, null, 2) + "\n")
+console.log(`${Object.keys(toolTitles.titles.en).length} titoli dei tool dei connettori (${Object.keys(toolTitles.titles.it).length} in italiano)`)

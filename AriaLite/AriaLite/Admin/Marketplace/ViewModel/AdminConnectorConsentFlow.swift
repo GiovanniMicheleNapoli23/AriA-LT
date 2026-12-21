@@ -45,6 +45,7 @@ struct AdminConnectorConsentFlow {
         "gmail-personal", "calendar-personal", "drive-personal", "teams", "outlook",
         "dynamics-crm", "salesforce-crm", "slack-chat", "asana", "hubspot-crm",
         "zoom", "whatsapp-business", "canva", "github", "sentry", "stripe", "figma",
+        "google-sheets", "google-docs", "onedrive", "excel", "word", "powerpoint",
     ]
 
     static func isComposio(provider: String, mcpUrl: String?) -> Bool {

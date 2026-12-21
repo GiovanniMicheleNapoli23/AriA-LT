@@ -32,7 +32,7 @@ final class AriaApprovalViewModel {
     private var original: [String: AriaJSON] { interrupt.args ?? [:] }
     var isEdited: Bool { edited != original }
     var keys: [String] { original.keys.sorted() }
-    var toolLabel: String { AriaChatCopy.toolLabel(interrupt.name ?? "") }
+    var toolLabel: String { AriaChatCopy.toolTitle(interrupt.name ?? "", args: interrupt.args) }
     var warning: String? { interrupt.warning.flatMap { $0.isEmpty ? nil : $0 } }
 
     func value(_ key: String) -> AriaJSON {

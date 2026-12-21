@@ -45,7 +45,8 @@ struct ConnectorConsentTests {
     /// Le card one-click di Composio si riconoscono dal provider anche senza `mcp_url`.
     @Test(arguments: ["gmail-personal", "calendar-personal", "drive-personal", "teams", "outlook",
                       "dynamics-crm", "salesforce-crm", "slack-chat", "asana", "hubspot-crm",
-                      "zoom", "whatsapp-business", "canva", "github", "sentry", "stripe", "figma"])
+                      "zoom", "whatsapp-business", "canva", "github", "sentry", "stripe", "figma",
+                      "google-sheets", "google-docs", "onedrive", "excel", "word", "powerpoint"])
     func composioCardsAreRecognisedByProvider(provider: String) {
         #expect(AdminConnectorConsentFlow.isComposio(provider: provider, mcpUrl: nil))
     }

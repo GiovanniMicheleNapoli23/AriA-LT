@@ -1,0 +1,773 @@
+{
+  "source": "aria-web 45687b46",
+  "titles": {
+    "en": {
+      "mcp_gmail_personal_gmail_create_email_draft": "Gmail: save a draft (nothing is sent)",
+      "mcp_gmail_personal_gmail_send_email": "Gmail: send this email now",
+      "mcp_gmail_personal_gmail_reply_to_thread": "Gmail: send this reply now",
+      "mcp_gmail_personal_gmail_move_to_trash": "Gmail: move this message to the trash",
+      "mcp_gmail_personal_gmail_move_thread_to_trash": "Gmail: move this thread to the trash",
+      "mcp_gmail_personal_gmail_add_label_to_email": "Gmail: change this message's labels",
+      "mcp_gmail_personal_gmail_create_label": "Gmail: create a label",
+      "mcp_gmail_personal_gmail_batch_modify_messages": "Gmail: change the labels of several messages",
+      "mcp_calendar_personal_googlecalendar_create_event": "Google Calendar: create this event (attendees are invited)",
+      "mcp_calendar_personal_googlecalendar_patch_event": "Google Calendar: change this event, or answer its invitation",
+      "mcp_drive_personal_googledrive_create_file_from_text": "Google Drive: create this file",
+      "mcp_drive_personal_googledrive_copy_file_advanced": "Google Drive: copy this file",
+      "mcp_drive_personal_googledrive_create_folder": "Google Drive: create this folder",
+      "mcp_drive_personal_googledrive_move_file": "Google Drive: move this file to another folder",
+      "mcp_drive_personal_googledrive_update_file_put": "Google Drive: rename or move this file",
+      "mcp_drive_personal_googledrive_trash_file": "Google Drive: move this file to the trash",
+      "mcp_drive_personal_googledrive_untrash_file": "Google Drive: restore this file from the trash",
+      "mcp_drive_personal_googledrive_update_spreadsheet_values": "Google Drive: write these values into the spreadsheet",
+      "mcp_drive_personal_googledrive_create_comment": "Google Drive: add this comment to the file",
+      "mcp_drive_personal_googledrive_create_reply": "Google Drive: reply to this comment",
+      "mcp_teams_microsoft_teams_teams_post_channel_message": "Teams: post this message in the channel now",
+      "mcp_teams_microsoft_teams_post_message_reply": "Teams: send this reply in the channel now",
+      "mcp_teams_microsoft_teams_teams_post_chat_message": "Teams: send this chat message now",
+      "mcp_teams_microsoft_teams_teams_create_chat": "Teams: start this chat",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_account": "Dynamics 365: create this account",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_contact": "Dynamics 365: create this contact",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_lead": "Dynamics 365: create this lead",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_opportunity": "Dynamics 365: create this opportunity",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_case": "Dynamics 365: create this case",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_invoice": "Dynamics 365: create this invoice",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_sales_order": "Dynamics 365: create this sales order",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_lead": "Dynamics 365: update this lead",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_opportunity": "Dynamics 365: update this opportunity",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_case": "Dynamics 365: update this case",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_invoice": "Dynamics 365: update this invoice",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_sales_order": "Dynamics 365: update this sales order",
+      "mcp_outlook_outlook_create_draft": "Outlook: save a draft (nothing is sent)",
+      "mcp_outlook_outlook_create_draft_reply": "Outlook: save a draft reply (nothing is sent)",
+      "mcp_outlook_outlook_send_email": "Outlook: send this email now",
+      "mcp_outlook_outlook_reply_email": "Outlook: send this reply now",
+      "mcp_outlook_outlook_forward_message": "Outlook: forward this message now",
+      "mcp_outlook_outlook_update_email": "Outlook: change this message (read state, flag or other properties)",
+      "mcp_outlook_outlook_create_mail_folder": "Outlook: create a mail folder",
+      "mcp_asana_asana_create_a_task": "Asana: create this task",
+      "mcp_asana_asana_update_a_task": "Asana: change this task",
+      "mcp_asana_asana_create_subtask": "Asana: add this subtask",
+      "mcp_asana_asana_create_task_comment": "Asana: post this comment on the task",
+      "mcp_asana_asana_add_task_to_section": "Asana: move this task to another section",
+      "mcp_zoom_zoom_create_a_meeting": "Zoom: schedule this meeting",
+      "mcp_zoom_zoom_update_a_meeting": "Zoom: change this meeting",
+      "mcp_zoom_zoom_add_a_meeting_registrant": "Zoom: register this person for the meeting",
+      "mcp_zoom_zoom_add_a_webinar_registrant": "Zoom: register this person for the webinar",
+      "mcp_whatsapp_business_whatsapp_send_message": "WhatsApp: send this message",
+      "mcp_whatsapp_business_whatsapp_send_template_message": "WhatsApp: send this template message",
+      "mcp_whatsapp_business_whatsapp_send_media": "WhatsApp: send this file",
+      "mcp_whatsapp_business_whatsapp_send_location": "WhatsApp: send this location",
+      "mcp_whatsapp_business_whatsapp_send_contacts": "WhatsApp: send this contact",
+      "mcp_whatsapp_business_whatsapp_send_interactive_buttons": "WhatsApp: send this message with buttons",
+      "mcp_whatsapp_business_whatsapp_send_interactive_list": "WhatsApp: send this message with a list",
+      "mcp_canva_canva_post_designs": "Canva: create this design",
+      "mcp_canva_canva_post_exports": "Canva: export this design",
+      "mcp_canva_canva_create_design_resize_job": "Canva: resize this design",
+      "mcp_canva_canva_initiate_canva_design_autofill_job": "Canva: fill this template",
+      "mcp_canva_canva_post_designs_designid_comments": "Canva: post this comment",
+      "mcp_canva_canva_post_designs_designid_comments_threadid_replies": "Canva: post this reply",
+      "mcp_canva_canva_post_folders": "Canva: create this folder",
+      "mcp_canva_canva_move_item_to_specified_folder": "Canva: move this item",
+      "mcp_github_github_create_an_issue": "GitHub: open this issue",
+      "mcp_github_github_create_an_issue_comment": "GitHub: post this comment",
+      "mcp_github_github_update_an_issue": "GitHub: change this issue or pull request",
+      "mcp_github_github_add_labels_to_an_issue": "GitHub: add these labels",
+      "mcp_sentry_sentry_update_issue_attributes_in_organization": "Sentry: change this issue",
+      "mcp_sentry_sentry_start_seer_issue_fix": "Sentry: start a Seer analysis (paid)",
+      "mcp_figma_figma_add_a_comment_to_a_file": "Figma: post this comment",
+      "mcp_onedrive_one_drive_add_workbook_worksheet": "OneDrive: add a sheet to this workbook",
+      "mcp_onedrive_one_drive_calculate_workbook": "OneDrive: recalculate this workbook",
+      "mcp_onedrive_one_drive_checkin_item": "OneDrive: check this file in",
+      "mcp_onedrive_one_drive_checkout_item": "OneDrive: check this file out",
+      "mcp_onedrive_one_drive_clear_workbook_range": "OneDrive: clear this range (cannot be restored here)",
+      "mcp_onedrive_one_drive_close_workbook_session": "OneDrive: close this workbook session",
+      "mcp_onedrive_one_drive_copy_item": "OneDrive: copy this file",
+      "mcp_onedrive_one_drive_create_item_permission": "OneDrive: give access to this file",
+      "mcp_onedrive_one_drive_create_link": "OneDrive: create a sharing link for this file",
+      "mcp_onedrive_one_drive_create_sharepoint_list_item": "OneDrive: add this item to the SharePoint list",
+      "mcp_onedrive_one_drive_create_upload_session": "OneDrive: start an upload",
+      "mcp_onedrive_one_drive_create_upload_session_by_path": "OneDrive: start an upload to this path",
+      "mcp_onedrive_one_drive_create_workbook_session": "OneDrive: open a workbook session",
+      "mcp_onedrive_one_drive_discard_checkout": "OneDrive: discard this check-out (changes since check-out are lost)",
+      "mcp_onedrive_one_drive_follow_item": "OneDrive: follow this file",
+      "mcp_onedrive_one_drive_format_workbook_range": "OneDrive: format this range",
+      "mcp_excel_excel_add_chart": "Excel: add this chart",
+      "mcp_excel_excel_add_named_item": "Excel: add this named range",
+      "mcp_excel_excel_add_sharepoint_worksheet": "Excel: add a sheet to this SharePoint workbook",
+      "mcp_excel_excel_add_table": "Excel: add this table",
+      "mcp_excel_excel_add_table_column": "Excel: add this column to the table",
+      "mcp_excel_excel_add_table_row": "Excel: add this row to the table",
+      "mcp_excel_excel_add_workbook_permission": "Excel: give access to this workbook",
+      "mcp_excel_excel_add_worksheet": "Excel: add this sheet",
+      "mcp_excel_excel_apply_table_filter": "Excel: filter this table",
+      "mcp_excel_excel_apply_table_sort": "Excel: sort this table",
+      "mcp_excel_excel_autofit_range": "Excel: fit these columns or rows",
+      "mcp_excel_excel_calculate_workbook": "Excel: recalculate this workbook",
+      "mcp_excel_excel_clear_range": "Excel: clear this range (cannot be restored here)",
+      "mcp_excel_excel_clear_table_filter": "Excel: clear this column's filter",
+      "mcp_excel_excel_clear_table_filters": "Excel: clear this table's filters",
+      "mcp_excel_excel_clear_table_sort": "Excel: clear this table's sort",
+      "mcp_excel_excel_close_session": "Excel: close this workbook session",
+      "mcp_excel_excel_convert_table_to_range": "Excel: turn this table into a plain range",
+      "mcp_excel_excel_copy_drive_item": "Excel: copy this file",
+      "mcp_excel_excel_create_comment": "Excel: add this comment",
+      "mcp_excel_excel_create_folder": "Excel: create this folder",
+      "mcp_excel_excel_create_upload_session": "Excel: start an upload",
+      "mcp_excel_excel_create_workbook": "Excel: create this workbook",
+      "mcp_excel_excel_create_workbook_sharing_link": "Excel: create a sharing link for this workbook",
+      "mcp_excel_excel_export_workbook_to_pdf": "Excel: export this workbook to PDF",
+      "mcp_word_microsoft_word_add_comment": "Word: add this comment",
+      "mcp_word_microsoft_word_append_content": "Word: add this text at the end",
+      "mcp_word_microsoft_word_copy_docx": "Word: copy this document",
+      "mcp_word_microsoft_word_create_docx": "Word: create this document",
+      "mcp_word_microsoft_word_fill_template": "Word: fill this template into a new document",
+      "mcp_word_microsoft_word_move_or_rename_docx": "Word: move or rename this document",
+      "mcp_word_microsoft_word_replace_text": "Word: replace this text",
+      "mcp_word_microsoft_word_restore_docx_version": "Word: restore this earlier version",
+      "mcp_word_microsoft_word_upsert_docx": "Word: create or replace this document in full",
+      "mcp_powerpoint_microsoft_powerpoint_check_in_presentation": "PowerPoint: check this presentation in",
+      "mcp_powerpoint_microsoft_powerpoint_check_out_presentation": "PowerPoint: check this presentation out",
+      "mcp_powerpoint_microsoft_powerpoint_copy_presentation": "PowerPoint: copy this presentation",
+      "mcp_powerpoint_microsoft_powerpoint_copy_presentation_and_wait": "PowerPoint: copy this presentation and wait for the copy",
+      "mcp_powerpoint_microsoft_powerpoint_create_folder": "PowerPoint: create this folder",
+      "mcp_powerpoint_microsoft_powerpoint_create_presentation": "PowerPoint: create this presentation",
+      "mcp_powerpoint_microsoft_powerpoint_create_presentation_s_0496c8": "PowerPoint: create a sharing link for this presentation",
+      "mcp_powerpoint_microsoft_powerpoint_fill_template": "PowerPoint: fill this template into a new presentation",
+      "mcp_powerpoint_microsoft_powerpoint_replace_presentation_file": "PowerPoint: replace this presentation in full",
+      "mcp_powerpoint_microsoft_powerpoint_restore_presentation_version": "PowerPoint: restore this earlier version",
+      "mcp_powerpoint_microsoft_powerpoint_transform_presentatio_c73740": "PowerPoint: replace text or reorder slides",
+      "mcp_powerpoint_microsoft_powerpoint_update_presentation_c_4fabf0": "PowerPoint: update these slides",
+      "mcp_powerpoint_microsoft_powerpoint_update_presentation_metadata": "PowerPoint: rename or move this presentation",
+      "mcp_powerpoint_microsoft_powerpoint_upload_new_presentation": "PowerPoint: upload this presentation",
+      "mcp_google_docs_googledocs_copy_document": "Google Docs: copy this document",
+      "mcp_google_docs_googledocs_create_and_populate_table": "Google Docs: add this table",
+      "mcp_google_docs_googledocs_create_document": "Google Docs: create this document",
+      "mcp_google_docs_googledocs_create_document2": "Google Docs: create this blank document",
+      "mcp_google_docs_googledocs_create_document_markdown": "Google Docs: create this document from Markdown",
+      "mcp_google_docs_googledocs_create_drive_file": "Google Docs: create this Drive file or folder",
+      "mcp_google_docs_googledocs_create_footer": "Google Docs: add a footer",
+      "mcp_google_docs_googledocs_create_footnote": "Google Docs: add a footnote",
+      "mcp_google_docs_googledocs_create_header": "Google Docs: add a header",
+      "mcp_google_docs_googledocs_create_named_range": "Google Docs: name this part of the document",
+      "mcp_google_docs_googledocs_create_paragraph_bullets": "Google Docs: add bullets to these paragraphs",
+      "mcp_google_docs_googledocs_create_tab": "Google Docs: add this tab",
+      "mcp_google_docs_googledocs_insert_image_in_table_cell": "Google Docs: insert this image in the table",
+      "mcp_google_docs_googledocs_insert_inline_image": "Google Docs: insert this image",
+      "mcp_google_docs_googledocs_insert_page_break": "Google Docs: insert a page break",
+      "mcp_google_docs_googledocs_insert_table_action": "Google Docs: insert a table",
+      "mcp_google_docs_googledocs_insert_table_column": "Google Docs: insert a table column",
+      "mcp_google_docs_googledocs_insert_table_row": "Google Docs: insert a table row",
+      "mcp_google_docs_googledocs_insert_text_action": "Google Docs: insert this text",
+      "mcp_google_docs_googledocs_insert_text_in_table_cell": "Google Docs: write this text in the table",
+      "mcp_google_docs_googledocs_replace_all_text": "Google Docs: replace this text everywhere",
+      "mcp_google_docs_googledocs_replace_image": "Google Docs: replace this image",
+      "mcp_google_docs_googledocs_unmerge_table_cells": "Google Docs: split these table cells",
+      "mcp_google_docs_googledocs_update_document_markdown": "Google Docs: rewrite this tab in full",
+      "mcp_google_docs_googledocs_update_document_section_markdown": "Google Docs: rewrite this section",
+      "mcp_google_docs_googledocs_update_document_style": "Google Docs: change the page setup",
+      "mcp_google_docs_googledocs_update_tab_properties": "Google Docs: change this tab",
+      "mcp_google_docs_googledocs_update_table_row_style": "Google Docs: change these table rows' style",
+      "mcp_google_docs_googledocs_upload_drive_file": "Google Docs: upload this file to Drive",
+      "mcp_google_sheets_googlesheets_add_sheet": "Google Sheets: add this sheet",
+      "mcp_google_sheets_googlesheets_append_dimension": "Google Sheets: add empty rows or columns",
+      "mcp_google_sheets_googlesheets_auto_resize_dimensions": "Google Sheets: fit these columns or rows",
+      "mcp_google_sheets_googlesheets_batch_clear_values_by_data_filter": "Google Sheets: clear values where these filters match (cannot be restored here)",
+      "mcp_google_sheets_googlesheets_batch_update": "Google Sheets: write these values",
+      "mcp_google_sheets_googlesheets_batch_update_values_by_dat_59e485": "Google Sheets: write values where these filters match",
+      "mcp_google_sheets_googlesheets_clear_basic_filter": "Google Sheets: clear this sheet's filter",
+      "mcp_google_sheets_googlesheets_clear_values": "Google Sheets: clear these values (cannot be restored here)",
+      "mcp_google_sheets_googlesheets_create_chart": "Google Sheets: add this chart",
+      "mcp_google_sheets_googlesheets_create_google_sheet1": "Google Sheets: create this spreadsheet",
+      "mcp_google_sheets_googlesheets_create_spreadsheet_column": "Google Sheets: insert a column",
+      "mcp_google_sheets_googlesheets_create_spreadsheet_row": "Google Sheets: insert a row",
+      "mcp_google_sheets_googlesheets_find_replace": "Google Sheets: find and replace this text",
+      "mcp_google_sheets_googlesheets_format_cell": "Google Sheets: format these cells",
+      "mcp_google_sheets_googlesheets_insert_dimension": "Google Sheets: insert rows or columns",
+      "mcp_google_sheets_googlesheets_move_chart": "Google Sheets: move or resize this chart",
+      "mcp_google_sheets_googlesheets_move_spreadsheet_to_folder": "Google Sheets: move this spreadsheet to a folder",
+      "mcp_google_sheets_googlesheets_set_basic_filter": "Google Sheets: filter this sheet",
+      "mcp_google_sheets_googlesheets_set_data_validation_rule": "Google Sheets: set this validation rule",
+      "mcp_google_sheets_googlesheets_sheet_from_json": "Google Sheets: create a spreadsheet from these rows",
+      "mcp_google_sheets_googlesheets_sort_range": "Google Sheets: sort this range",
+      "mcp_google_sheets_googlesheets_spreadsheets_sheets_copy_to": "Google Sheets: copy this sheet to another spreadsheet",
+      "mcp_google_sheets_googlesheets_spreadsheets_values_append": "Google Sheets: append these rows",
+      "mcp_google_sheets_googlesheets_spreadsheets_values_batch_clear": "Google Sheets: clear these ranges (cannot be restored here)",
+      "mcp_hubspot_crm_hubspot_create_contact": "HubSpot: create this contact",
+      "mcp_hubspot_crm_hubspot_update_contact": "HubSpot: change this contact",
+      "mcp_hubspot_crm_hubspot_create_company": "HubSpot: create this company",
+      "mcp_hubspot_crm_hubspot_update_company": "HubSpot: change this company",
+      "mcp_hubspot_crm_hubspot_create_deal": "HubSpot: create this deal",
+      "mcp_hubspot_crm_hubspot_update_deal": "HubSpot: change this deal",
+      "mcp_hubspot_crm_hubspot_create_ticket": "HubSpot: create this ticket",
+      "mcp_hubspot_crm_hubspot_update_ticket": "HubSpot: change this ticket",
+      "mcp_hubspot_crm_hubspot_create_note": "HubSpot: add this note",
+      "mcp_hubspot_crm_hubspot_create_task": "HubSpot: add this task",
+      "mcp_slack_chat_slack_add_call_participants": "Slack: add these people to the call",
+      "mcp_slack_chat_slack_add_emoji": "Slack: add this custom emoji to the workspace",
+      "mcp_slack_chat_slack_add_emoji_alias": "Slack: add this alias for an existing emoji",
+      "mcp_slack_chat_slack_add_reaction_to_an_item": "Slack: add this reaction to the message",
+      "mcp_slack_chat_slack_add_remote_file": "Slack: add this file from another service to Slack",
+      "mcp_slack_chat_slack_add_star": "Slack: star this item",
+      "mcp_slack_chat_slack_archive_conversation": "Slack: archive this channel",
+      "mcp_slack_chat_slack_chat_post_message": "Slack: post this message",
+      "mcp_slack_chat_slack_close_dm": "Slack: close this direct message conversation",
+      "mcp_slack_chat_slack_create_a_reminder": "Slack: set this reminder",
+      "mcp_slack_chat_slack_create_canvas": "Slack: create this canvas",
+      "mcp_slack_chat_slack_create_channel": "Slack: create this channel",
+      "mcp_slack_chat_slack_create_channel_based_conversation": "Slack: create this channel for the whole organisation or one of its workspaces",
+      "mcp_slack_chat_slack_create_slack_list": "Slack: create this list",
+      "mcp_slack_chat_slack_create_slack_list_item": "Slack: add this item to the list",
+      "mcp_slack_chat_slack_create_user_group": "Slack: create this user group",
+      "mcp_slack_chat_slack_customize_url_unfurl": "Slack: add this preview to a link in a message",
+      "mcp_slack_chat_slack_disable_user_group": "Slack: disable this user group",
+      "mcp_slack_chat_slack_edit_canvas": "Slack: edit this canvas",
+      "mcp_salesforce_crm_salesforce_add_contact_to_campaign": "Salesforce: add this contact to the campaign",
+      "mcp_salesforce_crm_salesforce_add_lead_to_campaign": "Salesforce: add this lead to the campaign",
+      "mcp_salesforce_crm_salesforce_add_opportunity_line_item": "Salesforce: add this product to the opportunity",
+      "mcp_salesforce_crm_salesforce_apply_lead_assignment_rules": "Salesforce: apply the lead assignment rules to this lead (its owner can change)",
+      "mcp_salesforce_crm_salesforce_associate_contact_to_account": "Salesforce: link this contact to the account",
+      "mcp_salesforce_crm_salesforce_clone_opportunity_with_products": "Salesforce: copy this opportunity with its products",
+      "mcp_salesforce_crm_salesforce_clone_record": "Salesforce: copy this record",
+      "mcp_salesforce_crm_salesforce_clone_report": "Salesforce: copy this report",
+      "mcp_salesforce_crm_salesforce_complete_task": "Salesforce: mark this task as completed",
+      "mcp_salesforce_crm_salesforce_create_account": "Salesforce: create this account",
+      "mcp_salesforce_crm_salesforce_create_a_record": "Salesforce: create this record",
+      "mcp_salesforce_crm_salesforce_create_bulk_ingest_job": "Salesforce: run this bulk data load. It can create, change or delete records",
+      "mcp_salesforce_crm_salesforce_create_contact": "Salesforce: create this contact",
+      "mcp_salesforce_crm_salesforce_create_custom_field": "Salesforce: create this custom field",
+      "mcp_salesforce_crm_salesforce_create_custom_object": "Salesforce: create this custom object",
+      "mcp_salesforce_crm_salesforce_create_note": "Salesforce: add this note",
+      "mcp_salesforce_crm_salesforce_create_opportunity": "Salesforce: create this opportunity",
+      "mcp_salesforce_crm_salesforce_create_sobject_tree": "Salesforce: create these records with their related records",
+      "mcp_salesforce_crm_salesforce_create_s_object_record": "Salesforce: create a record of this object type",
+      "mcp_salesforce_crm_salesforce_create_task": "Salesforce: create this task",
+      "mcp_salesforce_crm_salesforce_create_tooling_flow": "Salesforce: create this flow (an automation)",
+      "mcp_salesforce_crm_salesforce_create_validation_rule": "Salesforce: create this validation rule"
+    },
+    "it": {
+      "mcp_gmail_personal_gmail_create_email_draft": "Gmail: salva una bozza (non viene inviato nulla)",
+      "mcp_gmail_personal_gmail_send_email": "Gmail: invia subito questa email",
+      "mcp_gmail_personal_gmail_reply_to_thread": "Gmail: invia subito questa risposta",
+      "mcp_gmail_personal_gmail_move_to_trash": "Gmail: sposta questo messaggio nel cestino",
+      "mcp_gmail_personal_gmail_move_thread_to_trash": "Gmail: sposta questa conversazione nel cestino",
+      "mcp_gmail_personal_gmail_add_label_to_email": "Gmail: modifica le etichette di questo messaggio",
+      "mcp_gmail_personal_gmail_create_label": "Gmail: crea un'etichetta",
+      "mcp_gmail_personal_gmail_batch_modify_messages": "Gmail: modifica le etichette di più messaggi",
+      "mcp_calendar_personal_googlecalendar_create_event": "Google Calendar: crea questo evento (i partecipanti ricevono l'invito)",
+      "mcp_calendar_personal_googlecalendar_patch_event": "Google Calendar: modifica questo evento o rispondi all'invito",
+      "mcp_drive_personal_googledrive_create_file_from_text": "Google Drive: crea questo file",
+      "mcp_drive_personal_googledrive_copy_file_advanced": "Google Drive: copia questo file",
+      "mcp_drive_personal_googledrive_create_folder": "Google Drive: crea questa cartella",
+      "mcp_drive_personal_googledrive_move_file": "Google Drive: sposta questo file in un'altra cartella",
+      "mcp_drive_personal_googledrive_update_file_put": "Google Drive: rinomina o sposta questo file",
+      "mcp_drive_personal_googledrive_trash_file": "Google Drive: sposta questo file nel cestino",
+      "mcp_drive_personal_googledrive_untrash_file": "Google Drive: ripristina questo file dal cestino",
+      "mcp_drive_personal_googledrive_update_spreadsheet_values": "Google Drive: scrivi questi valori nel foglio di calcolo",
+      "mcp_drive_personal_googledrive_create_comment": "Google Drive: aggiungi questo commento al file",
+      "mcp_drive_personal_googledrive_create_reply": "Google Drive: rispondi a questo commento",
+      "mcp_teams_microsoft_teams_teams_post_channel_message": "Teams: pubblica subito questo messaggio nel canale",
+      "mcp_teams_microsoft_teams_post_message_reply": "Teams: invia subito questa risposta nel canale",
+      "mcp_teams_microsoft_teams_teams_post_chat_message": "Teams: invia subito questo messaggio in chat",
+      "mcp_teams_microsoft_teams_teams_create_chat": "Teams: avvia questa chat",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_account": "Dynamics 365: crea questo account",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_contact": "Dynamics 365: crea questo contatto",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_lead": "Dynamics 365: crea questo lead",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_opportunity": "Dynamics 365: crea questa opportunità",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_case": "Dynamics 365: crea questo caso",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_invoice": "Dynamics 365: crea questa fattura",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_create_sales_order": "Dynamics 365: crea questo ordine di vendita",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_lead": "Dynamics 365: aggiorna questo lead",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_opportunity": "Dynamics 365: aggiorna questa opportunità",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_case": "Dynamics 365: aggiorna questo caso",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_invoice": "Dynamics 365: aggiorna questa fattura",
+      "mcp_dynamics_crm_dynamics365_dynamicscrm_update_sales_order": "Dynamics 365: aggiorna questo ordine di vendita",
+      "mcp_outlook_outlook_create_draft": "Outlook: salva una bozza (non viene inviato nulla)",
+      "mcp_outlook_outlook_create_draft_reply": "Outlook: salva una bozza di risposta (non viene inviato nulla)",
+      "mcp_outlook_outlook_send_email": "Outlook: invia ora questa email",
+      "mcp_outlook_outlook_reply_email": "Outlook: invia ora questa risposta",
+      "mcp_outlook_outlook_forward_message": "Outlook: inoltra ora questo messaggio",
+      "mcp_outlook_outlook_update_email": "Outlook: modifica questo messaggio (lettura, contrassegno o altre proprietà)",
+      "mcp_outlook_outlook_create_mail_folder": "Outlook: crea una cartella di posta",
+      "mcp_asana_asana_create_a_task": "Asana: crea questa attività",
+      "mcp_asana_asana_update_a_task": "Asana: modifica questa attività",
+      "mcp_asana_asana_create_subtask": "Asana: aggiungi questa sottoattività",
+      "mcp_asana_asana_create_task_comment": "Asana: pubblica questo commento sull'attività",
+      "mcp_asana_asana_add_task_to_section": "Asana: sposta questa attività in un'altra sezione",
+      "mcp_zoom_zoom_create_a_meeting": "Zoom: pianifica questa riunione",
+      "mcp_zoom_zoom_update_a_meeting": "Zoom: modifica questa riunione",
+      "mcp_zoom_zoom_add_a_meeting_registrant": "Zoom: registra questa persona alla riunione",
+      "mcp_zoom_zoom_add_a_webinar_registrant": "Zoom: registra questa persona al webinar",
+      "mcp_whatsapp_business_whatsapp_send_message": "WhatsApp: invia questo messaggio",
+      "mcp_whatsapp_business_whatsapp_send_template_message": "WhatsApp: invia questo messaggio modello",
+      "mcp_whatsapp_business_whatsapp_send_media": "WhatsApp: invia questo file",
+      "mcp_whatsapp_business_whatsapp_send_location": "WhatsApp: invia questa posizione",
+      "mcp_whatsapp_business_whatsapp_send_contacts": "WhatsApp: invia questo contatto",
+      "mcp_whatsapp_business_whatsapp_send_interactive_buttons": "WhatsApp: invia questo messaggio con pulsanti",
+      "mcp_whatsapp_business_whatsapp_send_interactive_list": "WhatsApp: invia questo messaggio con elenco",
+      "mcp_canva_canva_post_designs": "Canva: crea questo design",
+      "mcp_canva_canva_post_exports": "Canva: esporta questo design",
+      "mcp_canva_canva_create_design_resize_job": "Canva: ridimensiona questo design",
+      "mcp_canva_canva_initiate_canva_design_autofill_job": "Canva: compila questo modello",
+      "mcp_canva_canva_post_designs_designid_comments": "Canva: pubblica questo commento",
+      "mcp_canva_canva_post_designs_designid_comments_threadid_replies": "Canva: pubblica questa risposta",
+      "mcp_canva_canva_post_folders": "Canva: crea questa cartella",
+      "mcp_canva_canva_move_item_to_specified_folder": "Canva: sposta questo elemento",
+      "mcp_github_github_create_an_issue": "GitHub: apri questa issue",
+      "mcp_github_github_create_an_issue_comment": "GitHub: pubblica questo commento",
+      "mcp_github_github_update_an_issue": "GitHub: modifica questa issue o pull request",
+      "mcp_github_github_add_labels_to_an_issue": "GitHub: aggiungi queste etichette",
+      "mcp_sentry_sentry_update_issue_attributes_in_organization": "Sentry: modifica questa issue",
+      "mcp_sentry_sentry_start_seer_issue_fix": "Sentry: avvia un'analisi Seer (a pagamento)",
+      "mcp_figma_figma_add_a_comment_to_a_file": "Figma: pubblica questo commento",
+      "mcp_onedrive_one_drive_add_workbook_worksheet": "OneDrive: aggiungi un foglio a questa cartella di lavoro",
+      "mcp_onedrive_one_drive_calculate_workbook": "OneDrive: ricalcola questa cartella di lavoro",
+      "mcp_onedrive_one_drive_checkin_item": "OneDrive: archivia questo file",
+      "mcp_onedrive_one_drive_checkout_item": "OneDrive: estrai questo file",
+      "mcp_onedrive_one_drive_clear_workbook_range": "OneDrive: cancella questo intervallo (non si recupera qui)",
+      "mcp_onedrive_one_drive_close_workbook_session": "OneDrive: chiudi questa sessione della cartella di lavoro",
+      "mcp_onedrive_one_drive_copy_item": "OneDrive: copia questo file",
+      "mcp_onedrive_one_drive_create_item_permission": "OneDrive: concedi l'accesso a questo file",
+      "mcp_onedrive_one_drive_create_link": "OneDrive: crea un link di condivisione per questo file",
+      "mcp_onedrive_one_drive_create_sharepoint_list_item": "OneDrive: aggiungi questo elemento all'elenco SharePoint",
+      "mcp_onedrive_one_drive_create_upload_session": "OneDrive: avvia un caricamento",
+      "mcp_onedrive_one_drive_create_upload_session_by_path": "OneDrive: avvia un caricamento in questo percorso",
+      "mcp_onedrive_one_drive_create_workbook_session": "OneDrive: apri una sessione della cartella di lavoro",
+      "mcp_onedrive_one_drive_discard_checkout": "OneDrive: annulla questa estrazione (le modifiche fatte dopo l'estrazione vanno perse)",
+      "mcp_onedrive_one_drive_follow_item": "OneDrive: segui questo file",
+      "mcp_onedrive_one_drive_format_workbook_range": "OneDrive: formatta questo intervallo",
+      "mcp_excel_excel_add_chart": "Excel: aggiungi questo grafico",
+      "mcp_excel_excel_add_named_item": "Excel: aggiungi questo intervallo denominato",
+      "mcp_excel_excel_add_sharepoint_worksheet": "Excel: aggiungi un foglio a questa cartella di lavoro SharePoint",
+      "mcp_excel_excel_add_table": "Excel: aggiungi questa tabella",
+      "mcp_excel_excel_add_table_column": "Excel: aggiungi questa colonna alla tabella",
+      "mcp_excel_excel_add_table_row": "Excel: aggiungi questa riga alla tabella",
+      "mcp_excel_excel_add_workbook_permission": "Excel: concedi l'accesso a questa cartella di lavoro",
+      "mcp_excel_excel_add_worksheet": "Excel: aggiungi questo foglio",
+      "mcp_excel_excel_apply_table_filter": "Excel: filtra questa tabella",
+      "mcp_excel_excel_apply_table_sort": "Excel: ordina questa tabella",
+      "mcp_excel_excel_autofit_range": "Excel: adatta queste colonne o righe",
+      "mcp_excel_excel_calculate_workbook": "Excel: ricalcola questa cartella di lavoro",
+      "mcp_excel_excel_clear_range": "Excel: cancella questo intervallo (non si recupera qui)",
+      "mcp_excel_excel_clear_table_filter": "Excel: rimuovi il filtro di questa colonna",
+      "mcp_excel_excel_clear_table_filters": "Excel: rimuovi i filtri di questa tabella",
+      "mcp_excel_excel_clear_table_sort": "Excel: rimuovi l'ordinamento di questa tabella",
+      "mcp_excel_excel_close_session": "Excel: chiudi questa sessione della cartella di lavoro",
+      "mcp_excel_excel_convert_table_to_range": "Excel: trasforma questa tabella in un intervallo semplice",
+      "mcp_excel_excel_copy_drive_item": "Excel: copia questo file",
+      "mcp_excel_excel_create_comment": "Excel: aggiungi questo commento",
+      "mcp_excel_excel_create_folder": "Excel: crea questa cartella",
+      "mcp_excel_excel_create_upload_session": "Excel: avvia un caricamento",
+      "mcp_excel_excel_create_workbook": "Excel: crea questa cartella di lavoro",
+      "mcp_excel_excel_create_workbook_sharing_link": "Excel: crea un link di condivisione per questa cartella di lavoro",
+      "mcp_excel_excel_export_workbook_to_pdf": "Excel: esporta questa cartella di lavoro in PDF",
+      "mcp_word_microsoft_word_add_comment": "Word: aggiungi questo commento",
+      "mcp_word_microsoft_word_append_content": "Word: aggiungi questo testo in fondo",
+      "mcp_word_microsoft_word_copy_docx": "Word: copia questo documento",
+      "mcp_word_microsoft_word_create_docx": "Word: crea questo documento",
+      "mcp_word_microsoft_word_fill_template": "Word: compila questo modello in un nuovo documento",
+      "mcp_word_microsoft_word_move_or_rename_docx": "Word: sposta o rinomina questo documento",
+      "mcp_word_microsoft_word_replace_text": "Word: sostituisci questo testo",
+      "mcp_word_microsoft_word_restore_docx_version": "Word: ripristina questa versione precedente",
+      "mcp_word_microsoft_word_upsert_docx": "Word: crea o sostituisci per intero questo documento",
+      "mcp_powerpoint_microsoft_powerpoint_check_in_presentation": "PowerPoint: archivia questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_check_out_presentation": "PowerPoint: estrai questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_copy_presentation": "PowerPoint: copia questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_copy_presentation_and_wait": "PowerPoint: copia questa presentazione e attendi la copia",
+      "mcp_powerpoint_microsoft_powerpoint_create_folder": "PowerPoint: crea questa cartella",
+      "mcp_powerpoint_microsoft_powerpoint_create_presentation": "PowerPoint: crea questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_create_presentation_s_0496c8": "PowerPoint: crea un link di condivisione per questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_fill_template": "PowerPoint: compila questo modello in una nuova presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_replace_presentation_file": "PowerPoint: sostituisci per intero questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_restore_presentation_version": "PowerPoint: ripristina questa versione precedente",
+      "mcp_powerpoint_microsoft_powerpoint_transform_presentatio_c73740": "PowerPoint: sostituisci testo o riordina le slide",
+      "mcp_powerpoint_microsoft_powerpoint_update_presentation_c_4fabf0": "PowerPoint: aggiorna queste slide",
+      "mcp_powerpoint_microsoft_powerpoint_update_presentation_metadata": "PowerPoint: rinomina o sposta questa presentazione",
+      "mcp_powerpoint_microsoft_powerpoint_upload_new_presentation": "PowerPoint: carica questa presentazione",
+      "mcp_google_docs_googledocs_copy_document": "Google Docs: copia questo documento",
+      "mcp_google_docs_googledocs_create_and_populate_table": "Google Docs: aggiungi questa tabella",
+      "mcp_google_docs_googledocs_create_document": "Google Docs: crea questo documento",
+      "mcp_google_docs_googledocs_create_document2": "Google Docs: crea questo documento vuoto",
+      "mcp_google_docs_googledocs_create_document_markdown": "Google Docs: crea questo documento da Markdown",
+      "mcp_google_docs_googledocs_create_drive_file": "Google Docs: crea questo file o cartella su Drive",
+      "mcp_google_docs_googledocs_create_footer": "Google Docs: aggiungi un piè di pagina",
+      "mcp_google_docs_googledocs_create_footnote": "Google Docs: aggiungi una nota a piè di pagina",
+      "mcp_google_docs_googledocs_create_header": "Google Docs: aggiungi un'intestazione",
+      "mcp_google_docs_googledocs_create_named_range": "Google Docs: assegna un nome a questa parte del documento",
+      "mcp_google_docs_googledocs_create_paragraph_bullets": "Google Docs: aggiungi elenchi puntati a questi paragrafi",
+      "mcp_google_docs_googledocs_create_tab": "Google Docs: aggiungi questa scheda",
+      "mcp_google_docs_googledocs_insert_image_in_table_cell": "Google Docs: inserisci questa immagine nella tabella",
+      "mcp_google_docs_googledocs_insert_inline_image": "Google Docs: inserisci questa immagine",
+      "mcp_google_docs_googledocs_insert_page_break": "Google Docs: inserisci un'interruzione di pagina",
+      "mcp_google_docs_googledocs_insert_table_action": "Google Docs: inserisci una tabella",
+      "mcp_google_docs_googledocs_insert_table_column": "Google Docs: inserisci una colonna nella tabella",
+      "mcp_google_docs_googledocs_insert_table_row": "Google Docs: inserisci una riga nella tabella",
+      "mcp_google_docs_googledocs_insert_text_action": "Google Docs: inserisci questo testo",
+      "mcp_google_docs_googledocs_insert_text_in_table_cell": "Google Docs: scrivi questo testo nella tabella",
+      "mcp_google_docs_googledocs_replace_all_text": "Google Docs: sostituisci questo testo ovunque",
+      "mcp_google_docs_googledocs_replace_image": "Google Docs: sostituisci questa immagine",
+      "mcp_google_docs_googledocs_unmerge_table_cells": "Google Docs: dividi queste celle della tabella",
+      "mcp_google_docs_googledocs_update_document_markdown": "Google Docs: riscrivi per intero questa scheda",
+      "mcp_google_docs_googledocs_update_document_section_markdown": "Google Docs: riscrivi questa sezione",
+      "mcp_google_docs_googledocs_update_document_style": "Google Docs: modifica l'impostazione della pagina",
+      "mcp_google_docs_googledocs_update_tab_properties": "Google Docs: modifica questa scheda",
+      "mcp_google_docs_googledocs_update_table_row_style": "Google Docs: modifica lo stile di queste righe",
+      "mcp_google_docs_googledocs_upload_drive_file": "Google Docs: carica questo file su Drive",
+      "mcp_google_sheets_googlesheets_add_sheet": "Google Sheets: aggiungi questo foglio",
+      "mcp_google_sheets_googlesheets_append_dimension": "Google Sheets: aggiungi righe o colonne vuote",
+      "mcp_google_sheets_googlesheets_auto_resize_dimensions": "Google Sheets: adatta queste colonne o righe",
+      "mcp_google_sheets_googlesheets_batch_clear_values_by_data_filter": "Google Sheets: cancella i valori dove corrispondono questi filtri (non si recuperano qui)",
+      "mcp_google_sheets_googlesheets_batch_update": "Google Sheets: scrivi questi valori",
+      "mcp_google_sheets_googlesheets_batch_update_values_by_dat_59e485": "Google Sheets: scrivi i valori dove corrispondono questi filtri",
+      "mcp_google_sheets_googlesheets_clear_basic_filter": "Google Sheets: rimuovi il filtro di questo foglio",
+      "mcp_google_sheets_googlesheets_clear_values": "Google Sheets: cancella questi valori (non si recuperano qui)",
+      "mcp_google_sheets_googlesheets_create_chart": "Google Sheets: aggiungi questo grafico",
+      "mcp_google_sheets_googlesheets_create_google_sheet1": "Google Sheets: crea questo foglio di calcolo",
+      "mcp_google_sheets_googlesheets_create_spreadsheet_column": "Google Sheets: inserisci una colonna",
+      "mcp_google_sheets_googlesheets_create_spreadsheet_row": "Google Sheets: inserisci una riga",
+      "mcp_google_sheets_googlesheets_find_replace": "Google Sheets: trova e sostituisci questo testo",
+      "mcp_google_sheets_googlesheets_format_cell": "Google Sheets: formatta queste celle",
+      "mcp_google_sheets_googlesheets_insert_dimension": "Google Sheets: inserisci righe o colonne",
+      "mcp_google_sheets_googlesheets_move_chart": "Google Sheets: sposta o ridimensiona questo grafico",
+      "mcp_google_sheets_googlesheets_move_spreadsheet_to_folder": "Google Sheets: sposta questo foglio di calcolo in una cartella",
+      "mcp_google_sheets_googlesheets_set_basic_filter": "Google Sheets: filtra questo foglio",
+      "mcp_google_sheets_googlesheets_set_data_validation_rule": "Google Sheets: imposta questa regola di convalida",
+      "mcp_google_sheets_googlesheets_sheet_from_json": "Google Sheets: crea un foglio di calcolo da queste righe",
+      "mcp_google_sheets_googlesheets_sort_range": "Google Sheets: ordina questo intervallo",
+      "mcp_google_sheets_googlesheets_spreadsheets_sheets_copy_to": "Google Sheets: copia questo foglio in un altro foglio di calcolo",
+      "mcp_google_sheets_googlesheets_spreadsheets_values_append": "Google Sheets: aggiungi queste righe in fondo",
+      "mcp_google_sheets_googlesheets_spreadsheets_values_batch_clear": "Google Sheets: cancella questi intervalli (non si recuperano qui)",
+      "mcp_hubspot_crm_hubspot_create_contact": "HubSpot: crea questo contatto",
+      "mcp_hubspot_crm_hubspot_update_contact": "HubSpot: modifica questo contatto",
+      "mcp_hubspot_crm_hubspot_create_company": "HubSpot: crea questa azienda",
+      "mcp_hubspot_crm_hubspot_update_company": "HubSpot: modifica questa azienda",
+      "mcp_hubspot_crm_hubspot_create_deal": "HubSpot: crea questa trattativa",
+      "mcp_hubspot_crm_hubspot_update_deal": "HubSpot: modifica questa trattativa",
+      "mcp_hubspot_crm_hubspot_create_ticket": "HubSpot: crea questo ticket",
+      "mcp_hubspot_crm_hubspot_update_ticket": "HubSpot: modifica questo ticket",
+      "mcp_hubspot_crm_hubspot_create_note": "HubSpot: aggiungi questa nota",
+      "mcp_hubspot_crm_hubspot_create_task": "HubSpot: aggiungi questa attività",
+      "mcp_slack_chat_slack_add_call_participants": "Slack: aggiungi queste persone alla chiamata",
+      "mcp_slack_chat_slack_add_emoji": "Slack: aggiungi questa emoji personalizzata al workspace",
+      "mcp_slack_chat_slack_add_emoji_alias": "Slack: aggiungi questo alias a un'emoji esistente",
+      "mcp_slack_chat_slack_add_reaction_to_an_item": "Slack: aggiungi questa reazione al messaggio",
+      "mcp_slack_chat_slack_add_remote_file": "Slack: aggiungi a Slack questo file di un altro servizio",
+      "mcp_slack_chat_slack_add_star": "Slack: aggiungi una stella a questo elemento",
+      "mcp_slack_chat_slack_archive_conversation": "Slack: archivia questo canale",
+      "mcp_slack_chat_slack_chat_post_message": "Slack: pubblica questo messaggio",
+      "mcp_slack_chat_slack_close_dm": "Slack: chiudi questa conversazione diretta",
+      "mcp_slack_chat_slack_create_a_reminder": "Slack: imposta questo promemoria",
+      "mcp_slack_chat_slack_create_canvas": "Slack: crea questo canvas",
+      "mcp_slack_chat_slack_create_channel": "Slack: crea questo canale",
+      "mcp_slack_chat_slack_create_channel_based_conversation": "Slack: crea questo canale per tutta l'organizzazione o per uno dei suoi workspace",
+      "mcp_slack_chat_slack_create_slack_list": "Slack: crea questa lista",
+      "mcp_slack_chat_slack_create_slack_list_item": "Slack: aggiungi questo elemento alla lista",
+      "mcp_slack_chat_slack_create_user_group": "Slack: crea questo gruppo di utenti",
+      "mcp_slack_chat_slack_customize_url_unfurl": "Slack: aggiungi questa anteprima a un link in un messaggio",
+      "mcp_slack_chat_slack_disable_user_group": "Slack: disattiva questo gruppo di utenti",
+      "mcp_slack_chat_slack_edit_canvas": "Slack: modifica questo canvas",
+      "mcp_salesforce_crm_salesforce_add_contact_to_campaign": "Salesforce: aggiungi questo contatto alla campagna",
+      "mcp_salesforce_crm_salesforce_add_lead_to_campaign": "Salesforce: aggiungi questo lead alla campagna",
+      "mcp_salesforce_crm_salesforce_add_opportunity_line_item": "Salesforce: aggiungi questo prodotto all'opportunità",
+      "mcp_salesforce_crm_salesforce_apply_lead_assignment_rules": "Salesforce: applica le regole di assegnazione a questo lead (il proprietario può cambiare)",
+      "mcp_salesforce_crm_salesforce_associate_contact_to_account": "Salesforce: collega questo contatto all'account",
+      "mcp_salesforce_crm_salesforce_clone_opportunity_with_products": "Salesforce: copia questa opportunità con i suoi prodotti",
+      "mcp_salesforce_crm_salesforce_clone_record": "Salesforce: copia questo record",
+      "mcp_salesforce_crm_salesforce_clone_report": "Salesforce: copia questo report",
+      "mcp_salesforce_crm_salesforce_complete_task": "Salesforce: segna questa attività come completata",
+      "mcp_salesforce_crm_salesforce_create_account": "Salesforce: crea questo account",
+      "mcp_salesforce_crm_salesforce_create_a_record": "Salesforce: crea questo record",
+      "mcp_salesforce_crm_salesforce_create_bulk_ingest_job": "Salesforce: esegui questo caricamento massivo di dati. Può creare, modificare o eliminare record",
+      "mcp_salesforce_crm_salesforce_create_contact": "Salesforce: crea questo contatto",
+      "mcp_salesforce_crm_salesforce_create_custom_field": "Salesforce: crea questo campo personalizzato",
+      "mcp_salesforce_crm_salesforce_create_custom_object": "Salesforce: crea questo oggetto personalizzato",
+      "mcp_salesforce_crm_salesforce_create_note": "Salesforce: aggiungi questa nota",
+      "mcp_salesforce_crm_salesforce_create_opportunity": "Salesforce: crea questa opportunità",
+      "mcp_salesforce_crm_salesforce_create_sobject_tree": "Salesforce: crea questi record con i record collegati",
+      "mcp_salesforce_crm_salesforce_create_s_object_record": "Salesforce: crea un record di questo tipo di oggetto",
+      "mcp_salesforce_crm_salesforce_create_task": "Salesforce: crea questa attività",
+      "mcp_salesforce_crm_salesforce_create_tooling_flow": "Salesforce: crea questo flusso (un'automazione)",
+      "mcp_salesforce_crm_salesforce_create_validation_rule": "Salesforce: crea questa regola di convalida"
+    }
+  },
+  "collapsed": {
+    "en": {
+      "action": "{connector}: {action}",
+      "listActions": "{connector}: list what it can do"
+    },
+    "it": {
+      "action": "{connector}: {action}",
+      "listActions": "{connector}: elenca cosa può fare"
+    }
+  },
+  "cutNames": {
+    "mcp_powerpoint_microsoft_powerpoint_create_presentation_sharing_link": "mcp_powerpoint_microsoft_powerpoint_create_presentation_s_0496c8",
+    "mcp_powerpoint_microsoft_powerpoint_transform_presentation_text_and_properties": "mcp_powerpoint_microsoft_powerpoint_transform_presentatio_c73740",
+    "mcp_powerpoint_microsoft_powerpoint_update_presentation_content_safe": "mcp_powerpoint_microsoft_powerpoint_update_presentation_c_4fabf0",
+    "mcp_google_sheets_googlesheets_batch_update_values_by_data_filter": "mcp_google_sheets_googlesheets_batch_update_values_by_dat_59e485"
+  },
+  "acronyms": {
+    "id": "ID",
+    "ids": "IDs",
+    "url": "URL",
+    "urls": "URLs",
+    "api": "API",
+    "pdf": "PDF",
+    "csv": "CSV",
+    "html": "HTML",
+    "json": "JSON",
+    "sql": "SQL",
+    "uri": "URI",
+    "mcp": "MCP",
+    "oauth": "OAuth"
+  },
+  "connectors": {
+    "ignition": {
+      "name": "Ignition SCADA",
+      "prefixes": [
+        "ignition",
+        "ignitionscada"
+      ]
+    },
+    "opcua": {
+      "name": "OPC UA",
+      "prefixes": [
+        "opcua"
+      ]
+    },
+    "mqtt": {
+      "name": "MQTT / Sparkplug",
+      "prefixes": [
+        "mqtt",
+        "mqttsparkplug"
+      ]
+    },
+    "modbus": {
+      "name": "Modbus TCP",
+      "prefixes": [
+        "modbus",
+        "modbustcp"
+      ]
+    },
+    "pi": {
+      "name": "PI System",
+      "prefixes": [
+        "pi",
+        "pisystem"
+      ]
+    },
+    "influxdb": {
+      "name": "InfluxDB",
+      "prefixes": [
+        "influxdb"
+      ]
+    },
+    "sql": {
+      "name": "SQL Historian",
+      "prefixes": [
+        "sql",
+        "sqlhistorian"
+      ]
+    },
+    "maintainx": {
+      "name": "MaintainX",
+      "prefixes": [
+        "maintainx"
+      ]
+    },
+    "mes": {
+      "name": "MES",
+      "prefixes": [
+        "mes"
+      ]
+    },
+    "sap": {
+      "name": "SAP",
+      "prefixes": [
+        "sap"
+      ]
+    },
+    "odoo": {
+      "name": "Odoo",
+      "prefixes": [
+        "odoo"
+      ]
+    },
+    "hubspot_crm": {
+      "name": "HubSpot",
+      "prefixes": [
+        "hubspotcrm",
+        "hubspot"
+      ]
+    },
+    "dynamics_crm": {
+      "name": "Dynamics 365 CRM",
+      "prefixes": [
+        "dynamicscrm",
+        "dynamics365crm",
+        "dynamics365"
+      ]
+    },
+    "salesforce_crm": {
+      "name": "Salesforce",
+      "prefixes": [
+        "salesforcecrm",
+        "salesforce"
+      ]
+    },
+    "servicenow": {
+      "name": "ServiceNow",
+      "prefixes": [
+        "servicenow"
+      ]
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "prefixes": [
+        "teams",
+        "microsoftteams"
+      ]
+    },
+    "outlook": {
+      "name": "Outlook",
+      "prefixes": [
+        "outlook"
+      ]
+    },
+    "slack_chat": {
+      "name": "Slack",
+      "prefixes": [
+        "slackchat",
+        "slack"
+      ]
+    },
+    "gmail_personal": {
+      "name": "Gmail",
+      "prefixes": [
+        "gmailpersonal",
+        "gmail"
+      ]
+    },
+    "sms": {
+      "name": "SMS / Twilio",
+      "prefixes": [
+        "sms",
+        "smstwilio"
+      ]
+    },
+    "notion": {
+      "name": "Notion",
+      "prefixes": [
+        "notion"
+      ]
+    },
+    "asana": {
+      "name": "Asana",
+      "prefixes": [
+        "asana"
+      ]
+    },
+    "drive_personal": {
+      "name": "Google Drive",
+      "prefixes": [
+        "drivepersonal",
+        "googledrive"
+      ]
+    },
+    "calendar_personal": {
+      "name": "Google Calendar",
+      "prefixes": [
+        "calendarpersonal",
+        "googlecalendar"
+      ]
+    },
+    "zoom": {
+      "name": "Zoom",
+      "prefixes": [
+        "zoom"
+      ]
+    },
+    "whatsapp_business": {
+      "name": "WhatsApp Business",
+      "prefixes": [
+        "whatsappbusiness",
+        "whatsapp"
+      ]
+    },
+    "canva": {
+      "name": "Canva",
+      "prefixes": [
+        "canva"
+      ]
+    },
+    "github": {
+      "name": "GitHub",
+      "prefixes": [
+        "github"
+      ]
+    },
+    "sentry": {
+      "name": "Sentry",
+      "prefixes": [
+        "sentry"
+      ]
+    },
+    "stripe": {
+      "name": "Stripe",
+      "prefixes": [
+        "stripe"
+      ]
+    },
+    "figma": {
+      "name": "Figma",
+      "prefixes": [
+        "figma"
+      ]
+    },
+    "onedrive": {
+      "name": "OneDrive",
+      "prefixes": [
+        "onedrive"
+      ]
+    },
+    "excel": {
+      "name": "Excel",
+      "prefixes": [
+        "excel"
+      ]
+    },
+    "word": {
+      "name": "Word",
+      "prefixes": [
+        "word",
+        "microsoftword"
+      ]
+    },
+    "powerpoint": {
+      "name": "PowerPoint",
+      "prefixes": [
+        "powerpoint",
+        "microsoftpowerpoint"
+      ]
+    },
+    "google_docs": {
+      "name": "Google Docs",
+      "prefixes": [
+        "googledocs"
+      ]
+    },
+    "google_sheets": {
+      "name": "Google Sheets",
+      "prefixes": [
+        "googlesheets"
+      ]
+    },
+    "hubspot": {
+      "name": "HubSpot (previous connection)",
+      "prefixes": [
+        "hubspot",
+        "hubspotpreviousconnection"
+      ]
+    }
+  }
+}
